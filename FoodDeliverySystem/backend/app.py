@@ -1,3 +1,4 @@
+from flask import render_template
 import os
 import secrets
 from pathlib import Path
@@ -127,6 +128,14 @@ def create_customer(email, name, password):
                 raise click.ClickException("Email already exists. Choose another test email.")
     click.echo("Test customer created successfully.")
 
+@app.route("/register")
+@app.route("/register.html")
+def register():
+    return render_template("register.html")
+
+@app.route("/login.html")
+def login_page():
+    return redirect("/")
 
 if __name__ == "__main__":
     app.run(port=5000, debug=True)
