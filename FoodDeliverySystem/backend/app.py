@@ -137,6 +137,15 @@ def create_customer(email, name, password):
 def register():
     return send_from_directory(FRONTEND_DIR, "register.html")
 
+@app.route("/home.html")
+def customer_page():
+    return send_from_directory(FRONTEND_DIR, "home.html")
+
+
+@app.route("/admin.html")
+def admin_page():
+    return send_from_directory(FRONTEND_DIR, "admin.html")
+
 @app.route("/login.html")
 def login_page():
     return redirect("/")
