@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>CampusBites | Admin Dashboard</title>
+
+   <link rel="stylesheet" href="./style.css">
+
+<link rel="stylesheet" href="./admin.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js" defer></script>
+
+<script src="./script.js" defer></script>
+
+<script src="./admin.js" defer></script>
+</head>
+
+<body>
+
+    <header>
+        <a class="brand" href="/admin">
+            Campus<span>Bites</span>
+        </a>
+
+        <span class="tag">Administration Portal</span>
+
+        <div class="header-right">
+
+            <button id="theme-toggle" class="theme-toggle"
+                    type="button"
+                    aria-label="Switch color theme"
+                    aria-pressed="false">
+
+                <span class="toggle-track">
+                    <span class="track-icon sun">☀</span>
+                    <span class="track-icon moon">☾</span>
+                </span>
+
+                <span class="theme-thumb">
+                    <span class="theme-thumb-icon">☀</span>
+                </span>
+
+            </button>
+
+            <form action="/logout" method="POST">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <button class="secondary" type="submit">
+                    Log out
+                </button>
+
+            </form>
+
+        </div>
+    </header>
+
+    <main class="admin-layout">
+
+        <!-- Welcome Section -->
+
+        <section class="admin-welcome">
+
+            <span class="eyebrow accent">
+                ADMIN DASHBOARD
+            </span>
+
+            <h1>Welcome, {{ name }}!</h1>
+
+            <p class="muted">
+                Manage, monitor and control the CampusBites system.
+            </p>
+
+            <span class="admin-badge">
+                Administrator
+            </span>
+
+        </section>
+
+
+        <!-- System Statistics -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <span class="stat-icon">👥</span>
+                <p class="muted">Total Users</p>
+                <h2>{{ total_users }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-icon">🍴</span>
+                <p class="muted">Restaurants</p>
+                <h2>{{ total_restaurants }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-icon">📦</span>
+                <p class="muted">Total Orders</p>
+                <h2>{{ total_orders }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-icon">💰</span>
+                <p class="muted">Total Revenue</p>
+                <h2>₺{{ total_revenue }}</h2>
+            </div>
+
+        </section>
+
+
+        <!-- Management Section -->
+
+        <section class="management-section">
+
+            <span class="eyebrow accent">
+                SYSTEM CONTROL
+            </span>
+
+            <h2>Management Center</h2>
+
+            <p class="muted">
+                Select a section to manage the system.
+            </p>
+
+            <div class="management-grid">
+
+                <!-- Users -->
+
+                <a class="management-card" href="/admin/users">
+
+                    <span class="management-icon">👥</span>
+
+                    <h3>Manage Users</h3>
+
+                    <p>
+                        View, add, update and remove user accounts.
+                    </p>
+
+                    <span class="card-link">Manage users →</span>
+
+                </a>
+
+
+                <!-- Roles -->
+
+                <a class="management-card" href="/admin/roles">
+
+                    <span class="management-icon">🔐</span>
+
+                    <h3>Roles & Permissions</h3>
+
+                    <p>
+                        Manage administrators, customers,
+                        restaurant managers and drivers.
+                    </p>
+
+                    <span class="card-link">Manage roles →</span>
+
+                </a>
+
+
+                <!-- Restaurants -->
+
+                <a class="management-card" href="/admin/restaurants">
+
+                    <span class="management-icon">🍴</span>
+
+                    <h3>Manage Restaurants</h3>
+
+                    <p>
+                        Monitor restaurants, managers
+                        and restaurant availability.
+                    </p>
+
+                    <span class="card-link">Manage restaurants →</span>
+
+                </a>
+
+
+                <!-- Categories -->
+
+                <a class="management-card" href="/admin/categories">
+
+                    <span class="management-icon">📋</span>
+
+                    <h3>Manage Categories</h3>
+
+                    <p>
+                        Create, update and organize food categories.
+                    </p>
+
+                    <span class="card-link">Manage categories →</span>
+
+                </a>
+
+
+                <!-- Menu Items -->
+
+                <a class="management-card" href="/admin/menu">
+
+                    <span class="management-icon">🍔</span>
+
+                    <h3>Manage Menu Items</h3>
+
+                    <p>
+                        Monitor meals, prices and menu availability.
+                    </p>
+
+                    <span class="card-link">Manage menu →</span>
+
+                </a>
+
+
+                <!-- Orders -->
+
+                <a class="management-card" href="/admin/orders">
+
+                    <span class="management-icon">📦</span>
+
+                    <h3>Manage Orders</h3>
+
+                    <p>
+                        Monitor customer orders and order status.
+                    </p>
+
+                    <span class="card-link">Manage orders →</span>
+
+                </a>
+
+
+                <!-- Payments -->
+
+                <a class="management-card" href="/admin/payments">
+
+                    <span class="management-icon">💳</span>
+
+                    <h3>Manage Payments</h3>
+
+                    <p>
+                        Monitor transactions and payment status.
+                    </p>
+
+                    <span class="card-link">View payments →</span>
+
+                </a>
+
+
+                <!-- Deliveries -->
+
+                <a class="management-card" href="/admin/deliveries">
+
+                    <span class="management-icon">🚚</span>
+
+                    <h3>Manage Deliveries</h3>
+
+                    <p>
+                        Monitor delivery drivers and assigned orders.
+                    </p>
+
+                    <span class="card-link">Manage deliveries →</span>
+
+                </a>
+
+
+                <!-- Reviews -->
+
+                <a class="management-card" href="/admin/reviews">
+
+                    <span class="management-icon">⭐</span>
+
+                    <h3>Manage Reviews</h3>
+
+                    <p>
+                        Monitor customer ratings and feedback.
+                    </p>
+
+                    <span class="card-link">View reviews →</span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- Recent Orders -->
+
+        <section class="recent-orders">
+
+            <span class="eyebrow accent">
+                SYSTEM ACTIVITY
+            </span>
+
+            <h2>Recent Orders</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Restaurant</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for order in recent_orders %}
+
+                        <tr>
+                            <td>#{{ order.order_id }}</td>
+                            <td>{{ order.customer_name }}</td>
+                            <td>{{ order.restaurant_name }}</td>
+                            <td>₺{{ order.total_amount }}</td>
+                            <td>{{ order.status }}</td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5">
+                                No recent orders available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        CampusBites &nbsp; · &nbsp; CMPE344 Food Delivery Project
+    </footer>
+
+</body>
+</html>
