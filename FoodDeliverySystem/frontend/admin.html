@@ -55,7 +55,12 @@
 
     <main>
 
-        <p class="muted">Frontend preview — sample catalog only. Changes reset on refresh; no database writes.</p><p id="message" role="status" hidden></p>
+        <div id="demo-notice" class="demo-notice" hidden>
+            <span>Demo mode — sample data, no database writes.</span>
+            <button id="reset-demo" type="button">Reset demo</button>
+        </div>
+
+        <p id="message" role="status" hidden></p>
 
         <!-- Dashboard -->
 
@@ -127,7 +132,11 @@
         <section id="restaurants-section"
                  class="admin-section" hidden>
 
-            <h1>Restaurants</h1><button class="primary" id="add-restaurant">Add restaurant</button>
+            <h1>Restaurants</h1>
+
+            <button class="primary" id="add-restaurant">
+                Add restaurant
+            </button>
 
             <p class="muted">
                 View and manage registered restaurants.
@@ -148,7 +157,11 @@
         <section id="menu-section"
                  class="admin-section" hidden>
 
-            <h1>Food Menu</h1><button class="primary" id="add-food">Add food item</button>
+            <h1>Food Menu</h1>
+
+            <button class="primary" id="add-food">
+                Add food item
+            </button>
 
             <p class="muted">
                 View food items from registered restaurants.
@@ -180,7 +193,38 @@
 
         <div id="table-sections"></div>
 
-    <dialog id="catalog-editor"><form id="catalog-form"><h2 id="editor-title"></h2><div id="editor-fields"></div><p id="editor-error" role="alert"></p><div class="card-actions"><button type="button" class="secondary" id="cancel-editor">Cancel</button><button class="primary" id="save-editor">Save</button></div></form></dialog></main>
+
+        <!-- Restaurant and Food Editor -->
+
+        <dialog id="catalog-editor">
+
+            <form id="catalog-form">
+
+                <h2 id="editor-title"></h2>
+
+                <div id="editor-fields"></div>
+
+                <p id="editor-error" role="alert"></p>
+
+                <div class="card-actions">
+
+                    <button type="button"
+                            class="secondary"
+                            id="cancel-editor">
+                        Cancel
+                    </button>
+
+                    <button class="primary" id="save-editor">
+                        Save
+                    </button>
+
+                </div>
+
+            </form>
+
+        </dialog>
+
+    </main>
 
     <footer>
         CampusBites · CMPE344 Food Delivery Project
