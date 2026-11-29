@@ -1,4 +1,5 @@
-from flask import render_template
+
+from flask import send_from_directory
 import os
 import secrets
 from pathlib import Path
@@ -9,6 +10,8 @@ if __package__:
     from . import database
 else:
     import database
+
+    FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 # Flask serves ordinary HTML, CSS and JavaScript from the frontend folder.
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
@@ -131,7 +134,7 @@ def create_customer(email, name, password):
 @app.route("/register")
 @app.route("/register.html")
 def register():
-    return render_template("register.html")
+    return send_from_directory(FRONTEND_DIR, "register.html")
 
 @app.route("/login.html")
 def login_page():
