@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CampusBites1 | Home</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header><a class="brand" href="/home">Campus<span>Bites1</span></a><form action="/logout" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="secondary" type="submit">Log out</button></form></header>
+    <main class="home-card">
+        <span class="eyebrow accent">CUSTOMER HOME</span>
+        <h1>Welcome, {{ name }}!</h1>
+        <p>Login successful. The restaurant and menu pages will be built here next.</p>
+    </main>
+    <footer>CampusBites11 &nbsp; · &nbsp; CMPE344 Food Delivery Project</footer>
+</body>
+</html>

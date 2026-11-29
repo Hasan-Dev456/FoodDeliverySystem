@@ -1,0 +1,96 @@
+<mxfile host="app.diagrams.net" modified="2026-11-28T15:00:00.000Z" agent="Antigravity" version="24.0.0" type="device">
+  <diagram id="food-delivery-erd" name="FoodDeliverySystem-ERD">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="CMPE344 — Food Delivery Management System (Entity-Relationship Diagram)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="250" y="20" width="670" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- USERS entity -->
+        <mxCell id="e_users" value="users&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;email (VARCHAR, UNIQUE)&#xa;password_hash (VARCHAR)&#xa;full_name (VARCHAR)&#xa;role (VARCHAR: customer, owner, courier, admin)&#xa;phone (VARCHAR)&#xa;created_at (TIMESTAMP)" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=0;align=left;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="60" y="100" width="220" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- RESTAURANTS entity -->
+        <mxCell id="e_restaurants" value="restaurants&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: owner_id (users.id)&#xa;name (VARCHAR)&#xa;cuisine_type (VARCHAR)&#xa;address (TEXT)&#xa;is_active (BOOLEAN)&#xa;created_at (TIMESTAMP)" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=0;align=left;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="360" y="100" width="220" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- MENU_ITEMS entity -->
+        <mxCell id="e_menu" value="menu_items&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: restaurant_id (restaurants.id)&#xa;title (VARCHAR)&#xa;description (TEXT)&#xa;price (DECIMAL)&#xa;is_available (BOOLEAN)" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=0;align=left;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="660" y="100" width="220" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- ORDERS entity -->
+        <mxCell id="e_orders" value="orders&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: customer_id (users.id)&#xa;FK: restaurant_id (restaurants.id)&#xa;total_amount (DECIMAL)&#xa;status (VARCHAR: pending, preparing, on_the_way, delivered)&#xa;order_date (TIMESTAMP)" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=0;align=left;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="360" y="340" width="230" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- ORDER_ITEMS entity -->
+        <mxCell id="e_order_items" value="order_items&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: order_id (orders.id)&#xa;FK: menu_item_id (menu_items.id)&#xa;quantity (INT)&#xa;unit_price (DECIMAL)" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=0;align=left;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="660" y="340" width="220" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- DELIVERIES entity -->
+        <mxCell id="e_deliveries" value="deliveries&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: order_id (orders.id)&#xa;FK: courier_id (users.id)&#xa;delivery_status (VARCHAR)&#xa;pickup_time (TIMESTAMP)&#xa;delivery_time (TIMESTAMP)" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=0;align=left;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="60" y="340" width="220" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- REVIEWS entity -->
+        <mxCell id="e_reviews" value="reviews&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: customer_id (users.id)&#xa;FK: restaurant_id (restaurants.id)&#xa;rating (INT: 1-5)&#xa;comment (TEXT)&#xa;created_at (TIMESTAMP)" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=0;align=left;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="360" y="560" width="220" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- Relationships -->
+        <mxCell id="r1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="e_users" target="e_restaurants">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_lbl" value="1 : N (owns)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;" vertex="1" connectable="0" parent="r1">
+          <mxGeometry x="-0.1" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="r2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="e_restaurants" target="e_menu">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_lbl" value="1 : N (offers)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;" vertex="1" connectable="0" parent="r2">
+          <mxGeometry x="-0.1" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="r3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="e_restaurants" target="e_orders">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_lbl" value="1 : N (receives)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;" vertex="1" connectable="0" parent="r3">
+          <mxGeometry x="-0.1" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="r4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="e_orders" target="e_order_items">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r4_lbl" value="1 : N (contains)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;" vertex="1" connectable="0" parent="r4">
+          <mxGeometry x="-0.1" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="r5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="e_orders" target="e_deliveries">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r5_lbl" value="1 : 1 (assigned)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;" vertex="1" connectable="0" parent="r5">
+          <mxGeometry x="-0.1" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
