@@ -127,6 +127,8 @@ def database_test():
 
 @app.route("/", methods=["GET", "POST"])
 @app.route("/login", methods=["GET", "POST"])
+@app.route("/", methods=["GET", "POST"])
+@app.route("/login", methods=["GET", "POST"])
 def login():
 
     if "csrf_token" not in session:
@@ -137,7 +139,6 @@ def login():
     if request.method == "POST":
 
         # Verify security token
-
         if not secrets.compare_digest(
             session["csrf_token"],
             request.form.get("csrf_token", "")
@@ -147,7 +148,58 @@ def login():
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
 
+        # ==========================================
+        # TEMPORARY LOGIN FOR TESTING
+        # Remove after database integration
+        # ==========================================
+
+        demo_accounts = {
+            "admin": {
+                "password": os.getenv("DEMO_ADMIN_PASSWORD"),
+                "role": "admin",
+                "name": "Administrator",
+                "id": -1
+            },
+            "test": {
+                "password": os.getenv("DEMO_CUSTOMER_PASSWORD"),
+                "role": "customer",
+                "name": "Test Customer",
+                "id": -2
+            }
+        }
+
+        account = demo_accounts.get(email)
+
         if (
+            account
+            and account["password"]
+            and secrets.compare_digest(
+                account["password"].encode(),
+                password.encode()
+            )
+        ):
+
+            session.clear()
+
+            session["user_id"] = account["id"]
+            session["full_name"] = account["name"]
+            session["role"] = account["role"]
+            session["csrf_token"] = secrets.token_hex(32)
+
+            if account["role"] == "admin":
+                return redirect(url_for("admin_page"))
+
+            return redirect(url_for("home"))
+
+        # ==========================================
+        # REAL DATABASE AUTHENTICATION
+        # ==========================================
+
+        if email in demo_accounts:
+
+            error = "Invalid test account password."
+
+        elif (
             not email
             or not password
             or len(email) > 255
@@ -159,8 +211,6 @@ def login():
         else:
 
             try:
-
-                # Retrieve user information from Supabase
 
                 with database.get_db_connection() as conn:
                     with conn.cursor() as cur:
@@ -176,8 +226,6 @@ def login():
                         """, (email,))
 
                         user = cur.fetchone()
-
-                # Verify credentials and account status
 
                 if (
                     user
@@ -195,8 +243,6 @@ def login():
                     session["full_name"] = user["full_name"]
                     session["role"] = user["role"]
                     session["csrf_token"] = secrets.token_hex(32)
-
-                    # Redirect according to user role
 
                     if user["role"] == "admin":
                         return redirect(url_for("admin_page"))
@@ -221,7 +267,6 @@ def login():
         error=error,
         csrf_token=session["csrf_token"]
     )
-
 
 # ==========================================
 # LOGIN PAGE ALTERNATIVE URL
