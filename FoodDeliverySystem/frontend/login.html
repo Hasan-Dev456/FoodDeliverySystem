@@ -4,95 +4,129 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CampusBites | Login</title>
-    <link rel="stylesheet" href="./style.css">
-    <script src="./script.js" defer></script>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/script.js" defer></script>
 </head>
+
 <body>
-    <header><a class="brand" href="/">Campus<span>Bites</span></a><span class="tag">Campus food delivery</span>
-   <div class="header-right">
-    <button id="theme-toggle" class="theme-toggle" type="button"
-            aria-label="Switch color theme" aria-pressed="false">
-        <span class="toggle-track">
-            <span class="track-icon sun">☀</span>
-            <span class="track-icon moon">☾</span>
-        </span>
 
-        <span class="theme-thumb">
-            <span class="theme-thumb-icon">☀</span>
-        </span>
-    </button>
-</div>
-</header>
+    <header>
+        <a class="brand" href="/">Campus<span>Bites</span></a>
+        <span class="tag">Campus food delivery</span>
+
+        <div class="header-right">
+            <button id="theme-toggle" class="theme-toggle"
+                    type="button"
+                    aria-label="Switch color theme"
+                    aria-pressed="false">
+
+                <span class="toggle-track">
+                    <span class="track-icon sun">☀</span>
+                    <span class="track-icon moon">☾</span>
+                </span>
+
+                <span class="theme-thumb">
+                    <span class="theme-thumb-icon">☀</span>
+                </span>
+
+            </button>
+        </div>
+    </header>
+
     <main class="login-layout">
+
         <section class="hero">
-            <span class="eyebrow">FRESH FOOD1 · CAMPUS DELIVERY</span>
+
+            <span class="eyebrow">
+                FRESH FOOD · CAMPUS DELIVERY
+            </span>
+
             <h1>Good food.<br>Right to your door.</h1>
-            <p>Discover your favorite campus restaurants and order a fresh meal, wherever you study.</p>
-            <div class="hero-note">01 &nbsp; Browse &nbsp; · &nbsp; 02 &nbsp; Order &nbsp; · &nbsp; 03 &nbsp; Enjoy</div>
+
+            <p>
+                Discover your favorite campus restaurants
+                and order a fresh meal, wherever you study.
+            </p>
+
+            <div class="hero-note">
+                01 &nbsp; Browse &nbsp; · &nbsp;
+                02 &nbsp; Order &nbsp; · &nbsp;
+                03 &nbsp; Enjoy
+            </div>
+
         </section>
+
         <section class="login-card">
-            <span class="eyebrow accent">CUSTOMER11 LOGIN</span>
+
+            <span class="eyebrow accent">CUSTOMER LOGIN</span>
+
             <h2>Welcome back!</h2>
-            <p class="muted">Sign in to access your orders and favorite meals.</p>
-            <!-- Flask supplies the error and token. The form sends a POST request to Python. -->
-            {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+            <p class="muted">
+                Sign in to access your orders and favorite meals.
+            </p>
+
+            {% if error %}
+                <p class="error" role="alert">{{ error }}</p>
+            {% endif %}
+
             <form action="/login" method="POST">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <label for="email">Email address</label>
-                <input id="email" name="email" type="text" placeholder="you@example.com" autocomplete="email" maxlength="255" required>
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <label for="email">Email or username</label>
+
+                <input id="email"
+                       name="email"
+                       type="text"
+                       placeholder="Enter your username or email"
+                       autocomplete="username"
+                       maxlength="255"
+                       required>
+
                 <label for="password">Password</label>
+
                 <div class="password-field">
-                    <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" maxlength="256" required>
-                    <button id="toggle-password" type="button" aria-label="Show password" aria-pressed="false">Show</button>
+
+                    <input id="password"
+                           name="password"
+                           type="password"
+                           placeholder="Enter your password"
+                           autocomplete="current-password"
+                           maxlength="256"
+                           required>
+
+                    <button id="toggle-password"
+                            type="button"
+                            aria-label="Show password"
+                            aria-pressed="false">
+                        Show
+                    </button>
+
                 </div>
-                <button class="primary" type="submit">Sign in</button>
+
+                <button class="primary" type="submit">
+                    Sign in
+                </button>
+
             </form>
-           <p class="muted small">
-    Don't have an account?
-    <a class="auth-link" href="./register.html">Sign up</a>
-</p>
+
+            <p class="muted small">
+                Don't have an account?
+                <a class="auth-link" href="/register.html">
+                    Sign up
+                </a>
+            </p>
+
         </section>
+
     </main>
-    <footer>CampusBites &nbsp; · &nbsp; CMPE344 Food Delivery Project</footer>
-    
 
-   
-<script>
-    const loginForm = document.querySelector("form");
-
-    loginForm.addEventListener("submit", function(event) {
-
-        event.preventDefault();
-
-        const username = document.querySelector(
-            'input[name="email"]'
-        ).value.trim();
-
-        const password = document.getElementById("password").value;
-
-        // Customer login
-        if (username === "test" && password === "test") {
-
-            window.location.href = "./home.html";
-
-        }
-
-        // Admin login
-        else if (username === "admin" && password === "admin") {
-
-            window.location.href = "./admin.html";
-
-        }
-
-        // Incorrect credentials
-        else {
-
-            alert("Incorrect username or password!");
-
-        }
-
-    });
-</script>
+    <footer>
+        CampusBites &nbsp; · &nbsp; CMPE344 Food Delivery Project
+    </footer>
 
 </body>
 </html>
