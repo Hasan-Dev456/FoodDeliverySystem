@@ -10,6 +10,7 @@ if __package__:
     from . import database
 else:
     import database
+    
 
     FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 

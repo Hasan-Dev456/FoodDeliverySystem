@@ -1,14 +1,28 @@
-// This is the only JavaScript needed for the login page.
+// Password visibility
+
 const password = document.getElementById("password");
 const toggle = document.getElementById("toggle-password");
 
-toggle.addEventListener("click", function () {
-    const show = password.type === "password";
-    password.type = show ? "text" : "password";
-    toggle.textContent = show ? "Hide" : "Show";
-    toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
-    toggle.setAttribute("aria-pressed", String(show));
-});
+if (password && toggle) {
+
+    toggle.addEventListener("click", function () {
+
+        const show = password.type === "password";
+
+        password.type = show ? "text" : "password";
+
+        toggle.textContent = show ? "Hide" : "Show";
+
+        toggle.setAttribute(
+            "aria-label",
+            show ? "Hide password" : "Show password"
+        );
+
+        toggle.setAttribute("aria-pressed", String(show));
+
+    });
+
+}
 //
 
 //Register page js//
@@ -127,7 +141,7 @@ if (themeToggle) {
 
             document.documentElement.animate(
                 {
-                    clipPath: [
+                    clipPath: [ 
                         `circle(0px at ${x}px ${y}px)`,
                         `circle(${radius}px at ${x}px ${y}px)`
                     ]
@@ -152,51 +166,3 @@ if (themeToggle) {
 
 }
 
-
-/* Load saved theme on page open */
-const savedTheme = localStorage.getItem("theme");
-applyTheme(savedTheme === "dark");
-
-if (themeToggle && themeWave) {
-    themeToggle.addEventListener("click", function () {
-        if (themeAnimating) return;
-
-        themeAnimating = true;
-
-        const targetDark = !document.body.classList.contains("dark-mode");
-
-        const rect = themeToggle.getBoundingClientRect();
-        const waveX = rect.left + rect.width / 2;
-        const waveY = rect.top + rect.height / 2;
-
-        themeWave.style.setProperty("--wave-x", `${waveX}px`);
-        themeWave.style.setProperty("--wave-y", `${waveY}px`);
-        themeWave.style.background = targetDark ? "#111217" : "#f8f7f4";
-
-        themeWave.classList.remove("expand");
-        themeWave.classList.add("active");
-
-        requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-                themeWave.classList.add("expand");
-            });
-        });
-
-        /* Change the actual page theme in the middle of the wave */
-        setTimeout(() => {
-            applyTheme(targetDark);
-        }, 260);
-
-        /* Fade the wave away after it covers the page */
-        setTimeout(() => {
-            themeWave.style.opacity = "0";
-        }, 620);
-
-        /* Reset for next click */
-        setTimeout(() => {
-            themeWave.classList.remove("active", "expand");
-            themeWave.style.opacity = "";
-            themeAnimating = false;
-        }, 980);
-    });
-}

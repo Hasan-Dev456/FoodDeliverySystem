@@ -39,7 +39,7 @@
             <form action="/login" method="POST">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <label for="email">Email address</label>
-                <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="255" required>
+                <input id="email" name="email" type="text" placeholder="you@example.com" autocomplete="email" maxlength="255" required>
                 <label for="password">Password</label>
                 <div class="password-field">
                     <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" maxlength="256" required>
@@ -55,5 +55,44 @@
     </main>
     <footer>CampusBites &nbsp; · &nbsp; CMPE344 Food Delivery Project</footer>
     
+
+   
+<script>
+    const loginForm = document.querySelector("form");
+
+    loginForm.addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        const username = document.querySelector(
+            'input[name="email"]'
+        ).value.trim();
+
+        const password = document.getElementById("password").value;
+
+        // Customer login
+        if (username === "test" && password === "test") {
+
+            window.location.href = "./home.html";
+
+        }
+
+        // Admin login
+        else if (username === "admin" && password === "admin") {
+
+            window.location.href = "./admin.html";
+
+        }
+
+        // Incorrect credentials
+        else {
+
+            alert("Incorrect username or password!");
+
+        }
+
+    });
+</script>
+
 </body>
 </html>
