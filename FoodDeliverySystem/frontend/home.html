@@ -4,10 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CampusBites1 | Home</title>
-    <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-    <header><a class="brand" href="/home">Campus<span>Bites1</span></a><form action="/logout" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="secondary" type="submit">Log out</button></form></header>
+    <header><a class="brand" href="/home">Campus<span>Bites1</span></a><form action="/logout" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="secondary" type="submit">Log out</button></form>
+    <div class="header-right">
+    <button id="theme-toggle" class="theme-toggle" type="button"
+            aria-label="Switch color theme" aria-pressed="false">
+        <span class="toggle-track">
+            <span class="track-icon sun">☀</span>
+            <span class="track-icon moon">☾</span>
+        </span>
+
+        <span class="theme-thumb">
+            <span class="theme-thumb-icon">☀</span>
+        </span>
+    </button>
+</div>
+</header>
     <main class="home-card">
         <span class="eyebrow accent">CUSTOMER HOME</span>
         <h1>Welcome, {{ name }}!</h1>
