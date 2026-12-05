@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CampusBites | Home</title>
+
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./home.css">
+
+    <script src="./script.js" defer></script>
+    <script src="./home.js" defer></script>
+</head>
+
+<body class="customer-page">
+
+    <header class="customer-header">
+
+        <a href="#home" class="brand">
+            Campus<span>Bites</span>
+        </a>
+
+        <nav class="customer-nav">
+            <a href="#home" class="active">Home</a>
+            <a href="./orders.html">My Orders</a>
+            <button type="button" class="cart-link" id="open-cart">Cart <span id="cart-count">0</span></button>
+            <a href="./profile.html">Profile</a>
+
+            <a href="./login.html" class="logout-btn">
+    <svg xmlns="http://www.w3.org/2000/svg"
+         width="18" height="18"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <path d="M10 17l5-5-5-5"/>
+        <path d="M15 12H3"/>
+        <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
+    </svg>
+    Logout
+</a>
+        </nav>
+
+        <button id="theme-toggle" class="theme-toggle"
+                type="button"
+                aria-label="Switch color theme"
+                aria-pressed="false">
+
+            <span class="toggle-track">
+                <span class="track-icon sun">☀</span>
+                <span class="track-icon moon">☾</span>
+            </span>
+
+            <span class="theme-thumb">
+                <span class="theme-thumb-icon">☀</span>
+            </span>
+
+        </button>
+
+    </header>
+
+    <main class="customer-main">
+
+        <div id="home-view">
+        <section class="home-hero">
+
+            <div class="hero-content">
+
+                <span class="hero-label">
+                    YOUR CAMPUS. YOUR FOOD.
+                </span>
+
+                <h1>
+                    Good food,<br>
+                    delivered to your door.
+                </h1>
+
+                <p>
+                    Discover your favorite meals from
+                    restaurants around campus.
+                </p>
+
+                <form class="food-search" id="food-search">
+                    <input type="search"
+                           id="search-input"
+                           placeholder="What are you craving?"
+                           aria-label="Search for food">
+
+                    <button type="submit">Search</button>
+                </form>
+
+            </div>
+
+            <div class="hero-food" aria-hidden="true">
+                🍔
+            </div>
+
+        </section>
+
+        <!--<section class="food-categories">
+
+            <h2>Explore categories</h2>
+
+            <div class="category-grid">
+                <button class="category-card selected" data-category="All"><span>🍽️</span>All</button>
+
+                <button class="category-card">
+                    <span>🍔</span>
+                    Burgers
+                </button>
+
+                <button class="category-card">
+                    <span>🍕</span>
+                    Pizza
+                </button>
+
+                <button class="category-card">
+                    <span>🍗</span>
+                    Chicken
+                </button>
+
+                <button class="category-card">
+                    <span>🍣</span>
+                    Sushi
+                </button>
+                <button class="category-card"><span>🍝</span>Pasta</button>
+                <button class="category-card"><span>🍜</span>Ramen</button>
+
+                <button class="category-card">
+                    <span>🍩</span>
+                    Desserts
+                </button>
+
+                <button class="category-card">
+                    <span>🥤</span>
+                    Drinks
+                </button>
+
+            </div>
+
+        </section>-->
+
+        <section class="catalog-section">
+            <div class="section-heading"><div><span class="hero-label">EXPLORE THE WORLD</span><h2>Choose your restaurant</h2></div><span class="catalog-muted">3 cuisines · 3 restaurants</span></div>
+            <div id="restaurant-grid" class="restaurant-grid"></div>
+        </section>
+        <section class="catalog-section" id="recommendations">
+            <div class="section-heading"><div><span class="hero-label">MADE FOR YOUR CRAVINGS</span><h2 id="recommendation-title">Recommended for you</h2></div><button type="button" class="outline-action" id="reset-filter">Show all</button></div>
+            <div id="recommendation-grid" class="meal-grid"></div>
+        </section>
+        </div>
+        <section id="restaurant-view" hidden></section>
+        <dialog id="cart-dialog" class="cart-dialog"><div class="section-heading"><h2>Your cart</h2><button id="close-cart" class="outline-action" type="button">Close</button></div><div id="cart-items"></div><div class="cart-total"><strong>Subtotal</strong><strong id="cart-total">₺0</strong></div><p class="catalog-muted">Preview only — checkout and delivery are not connected yet.</p></dialog>
+        <p id="cart-notice" class="cart-notice" role="status" hidden></p>
+    </main>
+
+    <footer>
+        CampusBites · Fresh food, happy campus. · Demo menu and estimated delivery times
+    </footer>
+
+</body>
+</html>
