@@ -11,6 +11,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-unl@rlw-_!_((kk=pi-pq=mo2%rjar=72i3!lm$(p&gvn!0=ts'
 
 # SECURITY WARNING: don't run with debug turned on in production!
+
 DEBUG = True
 
 ALLOWED_HOSTS = []
@@ -25,6 +26,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'fds.app'
 ]
 
 MIDDLEWARE = [
@@ -62,8 +64,12 @@ WSGI_APPLICATION = 'fds.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': "fds",
+        "USER":"django_user",
+        "PASSWORD":"notapassword",
+        "HOST":"localhost",
+        "PORT":"5432"
     }
 }
 
@@ -103,6 +109,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+LOGIN_URL = ''
 
 
 # Email
