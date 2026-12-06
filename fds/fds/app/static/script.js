@@ -31,9 +31,6 @@ const registerForm = document.getElementById("register-form");
 if (registerForm) {
 
     registerForm.addEventListener("submit", function(event) {
-
-        event.preventDefault();
-
         const password = document.getElementById("password").value;
 
         const confirmPassword =
@@ -43,16 +40,9 @@ if (registerForm) {
             document.getElementById("register-message");
 
         if (password !== confirmPassword) {
-
+            event.preventDefault();
             message.textContent = "Passwords do not match.";
             message.style.color = "red";
-
-        } else {
-
-            message.textContent =
-                "Form is valid. Database registration is not connected yet.";
-
-            message.style.color = "green";
         }
 
     });

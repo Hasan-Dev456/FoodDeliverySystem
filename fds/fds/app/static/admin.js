@@ -605,10 +605,10 @@ async function request(path, method = "GET", body) {
     };
 
     const csrf = document.querySelector(
-        '[name="csrf_token"]'
+        '[name="csrfmiddlewaretoken"]'
     )?.value;
 
-    if (csrf) headers["X-CSRF-Token"] = csrf;
+    if (csrf) headers["X-CSRFToken"] = csrf;
 
     if (body !== undefined) {
         headers["Content-Type"] = "application/json";
@@ -1683,7 +1683,7 @@ function initializeEvents() {
         $("reset-demo").addEventListener("click", resetDemo);
 
         const logoutForm = document.querySelector(
-            'form[action="/logout"]'
+            'form[action="/logout/"]'
         );
 
         logoutForm?.addEventListener("submit", event => {

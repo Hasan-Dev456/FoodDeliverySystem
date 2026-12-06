@@ -7,8 +7,8 @@
 
     <title>CampusBites | Register</title>
 
-    <link rel="stylesheet" href="{%static style.css %}">
-    <script src="{%static style.js %}" defer></script>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <script src="{% static 'script.js' %}" defer></script>
 </head>
 
 <body>
@@ -62,41 +62,20 @@
                 Join CampusBites today.
             </p>
 
-            <form id="register-form" action="/register" method="POST">
+            <form id="register-form" method="post" action="{% url 'register' %}">
+                {% csrf_token %}
+                {{ form.errors }}
 
-                <label for="full_name">Full name</label>
+                <label for="username">Username</label>
 
                 <input
-                    id="full_name"
-                    name="full_name"
+                    id="username"
+                    name="username"
                     type="text"
-                    placeholder="Enter your full name"
+                    placeholder="Username"
                     maxlength="150"
-                    autocomplete="name"
+                    autocomplete="username"
                     required
-                >
-
-                <label for="email">Email address</label>
-
-                <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    placeholder="you@example.com"
-                    maxlength="255"
-                    autocomplete="email"
-                    required
-                >
-
-                <label for="phone">Phone number</label>
-
-                <input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    placeholder="Enter your phone number"
-                    maxlength="30"
-                    autocomplete="tel"
                 >
 
                 <label for="password">Password</label>
@@ -105,7 +84,7 @@
 
                     <input
                         id="password"
-                        name="password"
+                        name="password1"
                         type="password"
                         placeholder="Create a password"
                         minlength="8"
@@ -130,7 +109,7 @@
 
                 <input
                     id="confirm_password"
-                    name="confirm_password"
+                    name="password2"
                     type="password"
                     placeholder="Repeat your password"
                     autocomplete="new-password"
@@ -147,7 +126,7 @@
 
             <p class="muted small">
                 Already have an account?
-                <a class="auth-link" href="./login.html">Sign in</a>
+                <a class="auth-link" href="{% url 'login' %}">Sign in</a>
             </p>
 
         </section>

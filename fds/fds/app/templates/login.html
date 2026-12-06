@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CampusBites | Login</title>
-    <link rel="stylesheet" href="{%static script.css %}">
-    <script src="{%static script.js %}" defer></script>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <script src="{% static 'script.js' %}" defer></script>
 </head>
 
 <body>
@@ -71,18 +71,17 @@
                 <p class="error" role="alert">{{ error }}</p>
             {% endif %}
 
-            <form action="/login" method="POST">
+            <form method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                <input type="hidden" name="next" value="{{ next }}">
 
-                <input type="hidden"
-                       name="csrf_token"
-                       value="{{ csrf_token }}">
+                <label for="username">Username</label>
 
-                <label for="email">Email or username</label>
-
-                <input id="email"
-                       name="email"
+                <input id="username"
+                       name="username"
                        type="text"
-                       placeholder="Enter your username or email"
+                       placeholder="Username"
                        autocomplete="username"
                        maxlength="255"
                        required>
@@ -116,7 +115,7 @@
 
             <p class="muted small">
                 Don't have an account?
-                <a class="auth-link" href="/register.html">
+                <a class="auth-link" href="{% url 'register' %}">
                     Sign up
                 </a>
             </p>

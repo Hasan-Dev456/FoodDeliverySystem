@@ -8,8 +8,8 @@
 
     <title>CampusBites | Admin</title>
 
-    <link rel="stylesheet" href="{%static admin.css %}">
-    <script src="{%static admin.js %}" defer></script>
+    <link rel="stylesheet" href="{% static 'admin.css' %}">
+    <script src="{% static 'admin.js' %}" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js" defer></script>
 </head>
@@ -38,17 +38,11 @@
 
             </button>
 
-            <form action="/logout" method="POST">
-
-                <input type="hidden"
-                       name="csrf_token"
-                       value="{{ csrf_token }}">
-
-              <button class="logout-btn" type="button"
-        onclick="window.location.href='./login.html'">
-    Logout
-</button>
-
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="logout-btn" type="submit">
+                    Logout
+                </button>
             </form>
 
         </div>
