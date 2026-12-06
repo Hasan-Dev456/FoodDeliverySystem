@@ -1,0 +1,448 @@
+/* One stylesheet for the website. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background: #faf8f5; color: #292524; }
+header { max-width: 1120px; margin: auto; padding: 26px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { color: #292524; font-size: 25px; font-weight: 800; text-decoration: none; letter-spacing: -1px; }
+.brand span, .accent { color: #c2410c; }
+.tag, .muted, footer { color: #78716c; font-size: 14px; }
+.login-layout { max-width: 1120px; min-height: 560px; margin: 25px auto; padding: 0 24px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; }
+.hero { background: linear-gradient(135deg,#c2410c,#ea580c 60%,#d97706); color: white; border-radius: 26px; padding: 55px 42px; display: flex; flex-direction: column; justify-content: center; }
+.eyebrow { font-size: 12px; letter-spacing: 1.6px; font-weight: bold; }
+.hero h1 { font-size: clamp(38px,5vw,62px); line-height: 1.05; letter-spacing: -2px; margin: 24px 0; }
+.hero p { font-size: 17px; line-height: 1.7; max-width: 400px; }
+.hero-note { margin-top: 38px; border-top: 1px solid #ffffff66; padding-top: 20px; font-size: 13px; }
+.login-card, .home-card { background: white; border: 1px solid #e7e5e4; border-radius: 26px; padding: 48px 36px; box-shadow: 0 12px 35px #2925240b; }
+.login-card { align-self: center; }
+h2 { font-size: 32px; letter-spacing: -1px; margin: 15px 0 8px; }
+.muted { line-height: 1.6; }
+form label { display: block; font-size: 14px; font-weight: bold; margin: 22px 0 9px; }
+input:not([type=hidden]) { display: block; width: 100%; border: 1px solid #d6d3d1; background: #fafaf9; border-radius: 10px; padding: 14px; font: inherit; color: inherit; }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #fdba74; outline-offset: 2px; }
+.password-field { position: relative; }
+.password-field input { padding-right: 70px; }
+#toggle-password { position: absolute; right: 8px; top: 8px; border: none; background: transparent; color: #9a3412; padding: 8px; cursor: pointer; font-weight: bold; }
+.primary, .secondary { cursor: pointer; border-radius: 10px; font: inherit; font-weight: bold; padding: 14px 20px; }
+.primary { width: 100%; background: #c2410c; color: white; border: 0; margin-top: 26px; }
+.primary:hover { background: #9a3412; }
+.secondary { background: white; border: 1px solid #d6d3d1; color: #9a3412; }
+.error { padding: 12px; border-radius: 8px; background: #fef2f2; color: #991b1b; font-size: 14px; }
+.small { text-align: center; font-size: 13px; margin-top: 24px; }
+.home-card { max-width: 850px; margin: 45px auto; }
+footer { text-align: center; padding: 28px 20px; }
+@media (max-width: 760px) { .login-layout { grid-template-columns: 1fr; min-height: 0; margin-top: 0; } .hero { padding: 28px; } .hero h1 { font-size: 38px; } .hero-note { display: none; } .login-card { padding: 30px 24px; } .tag { display: none; } .home-card { margin: 24px; } }
+
+
+.auth-link {
+    color: #c2410c;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.auth-link:hover {
+    text-decoration: underline;
+}
+
+#register-message {
+    color: #991b1b;
+    font-size: 14px;
+}
+
+#register-message:empty {
+    display: none;
+}
+
+/*Dark mode stuff*/
+
+/* Light and dark mode switch */
+
+/* =========================
+   HEADER LAYOUT
+========================= */
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+/* =========================
+   MODERN THEME SWITCH
+========================= */
+
+.theme-toggle {
+    position: relative;
+    width: 108px;
+    height: 58px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    background: linear-gradient(180deg, #141821 0%, #090b10 100%);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.06),
+        0 12px 30px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    overflow: hidden;
+    padding: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.theme-toggle:hover {
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.06),
+        0 16px 34px rgba(0, 0, 0, 0.42);
+}
+
+.theme-toggle:active {
+    transform: scale(0.98);
+}
+
+.toggle-track {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+}
+
+.track-icon {
+    font-size: 18px;
+    line-height: 1;
+    z-index: 1;
+    user-select: none;
+    transition: opacity 0.35s ease, transform 0.35s ease, color 0.35s ease;
+}
+
+.track-icon.sun {
+    color: rgba(255, 255, 255, 0.30);
+}
+
+.track-icon.moon {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.theme-thumb {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 32% 28%, #4f5562 0%, #262a34 60%, #11131a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.48),
+        inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    transition:
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.35s ease,
+        box-shadow 0.35s ease;
+    z-index: 2;
+}
+
+.theme-thumb-icon {
+    font-size: 28px;
+    line-height: 1;
+    color: #ffffff;
+    user-select: none;
+    transition: transform 0.35s ease, color 0.35s ease;
+}
+
+/* Light mode state */
+body:not(.dark-mode) .theme-thumb {
+    transform: translateX(0);
+    background:
+        radial-gradient(circle at 32% 28%, #fff3a8 0%, #ffd45c 58%, #f59e0b 100%);
+    box-shadow:
+        0 10px 24px rgba(245, 158, 11, 0.28),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+body:not(.dark-mode) .theme-thumb-icon {
+    color: #7c2d12;
+}
+
+body:not(.dark-mode) .track-icon.sun {
+    color: rgba(255, 255, 255, 0.92);
+    transform: scale(1.06);
+}
+
+body:not(.dark-mode) .track-icon.moon {
+    color: rgba(255, 255, 255, 0.18);
+}
+
+/* Dark mode state */
+body.dark-mode .theme-thumb {
+    transform: translateX(50px);
+    background:
+        radial-gradient(circle at 32% 28%, #434955 0%, #1f232d 58%, #090b10 100%);
+}
+
+body.dark-mode .theme-thumb-icon {
+    color: #ffffff;
+}
+
+body.dark-mode .track-icon.sun {
+    color: rgba(255, 255, 255, 0.18);
+}
+
+body.dark-mode .track-icon.moon {
+    color: rgba(255, 255, 255, 0.95);
+    transform: scale(1.06);
+}
+
+
+/* Smaller modern theme switch */
+
+.theme-toggle {
+    width: 66px;
+    height: 34px;
+    flex-shrink: 0;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+.toggle-track {
+    padding: 0 9px;
+}
+
+.track-icon {
+    font-size: 14px;
+}
+
+.theme-thumb {
+    width: 26px;
+    height: 26px;
+    top: 3px;
+    left: 3px;
+}
+
+.theme-thumb-icon {
+    font-size: 18px;
+}
+
+body.dark-mode .theme-thumb {
+    transform: translateX(32px);
+}
+
+/* Light mode switch appearance */
+
+body:not(.dark-mode) .theme-toggle {
+    background: #e7e5e4;
+    border-color: #d6d3d1;
+}
+
+body:not(.dark-mode) .theme-thumb {
+    background: linear-gradient(145deg, #ffffff, #f5f5f5);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+body:not(.dark-mode) .theme-thumb-icon {
+    color: #d97706;
+}
+
+body:not(.dark-mode) .track-icon.moon {
+    color: #78716c;
+}
+
+/* Circular theme reveal animation */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+    z-index: 1;
+}
+
+::view-transition-new(root) {
+    z-index: 2;
+}
+
+/* Prevent conflicting color transitions */
+
+html.theme-changing,
+html.theme-changing * {
+    transition: none !important;
+    animation: none !important;
+}
+
+
+/* =========================
+   DARK MODE PAGE COLORS
+========================= */
+
+body.dark-mode {
+    background: #111217;
+    color: #f5f5f5;
+}
+
+body.dark-mode header {
+    color: #f5f5f5;
+}
+
+body.dark-mode .brand {
+    color: #ffffff;
+}
+
+body.dark-mode .brand span {
+    color: #fb923c;
+}
+
+body.dark-mode .tag,
+body.dark-mode .muted,
+body.dark-mode footer {
+    color: #a1a1aa;
+}
+
+body.dark-mode .login-card {
+    background: #1c1f27;
+    color: #f5f5f5;
+    border: 1px solid #2f3441;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+}
+
+body.dark-mode input {
+    background: #0f1117;
+    color: #ffffff;
+    border: 1px solid #3f4656;
+}
+
+body.dark-mode input::placeholder {
+    color: #8f96a3;
+}
+
+body.dark-mode input:focus {
+    border-color: #fb923c;
+    box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.15);
+}
+
+body.dark-mode .hero {
+    background: linear-gradient(135deg, #7c2d12 0%, #431407 100%);
+}
+
+body.dark-mode .auth-link,
+body.dark-mode .accent {
+    color: #fb923c;
+}
+
+/* Smooth transition */
+body,
+header,
+.login-card,
+.hero,
+input,
+.brand,
+.tag,
+footer {
+    transition:
+        background-color 0.35s ease,
+        color 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+}
+
+/* Dark mode */
+
+body.dark-mode {
+    background: #141414;
+    color: #f5f5f5;
+}
+
+.dark-mode header {
+    background: #141414;
+    border-color: #333333;
+}
+
+.dark-mode .brand {
+    color: #ffffff;
+}
+
+.dark-mode .brand span {
+    color: #f97316;
+}
+
+.dark-mode .login-card {
+    background: #232323;
+    color: #f5f5f5;
+    border-color: #3f3f46;
+    box-shadow: none;
+}
+
+.dark-mode input {
+    background: #181818;
+    color: #ffffff;
+    border-color: #52525b;
+}
+
+.dark-mode input::placeholder {
+    color: #a1a1aa;
+}
+
+.dark-mode input:focus {
+    border-color: #f97316;
+}
+
+.dark-mode .muted,
+.dark-mode .tag,
+.dark-mode footer {
+    color: #a1a1aa;
+}
+
+.dark-mode .hero {
+    background: #7c2d12;
+}
+
+.dark-mode .accent,
+.dark-mode .auth-link {
+    color: #fb923c;
+}
+
+.dark-mode #theme-toggle {
+    background: #27272a;
+    border-color: #52525b;
+    color: white;
+}
+
+.dark-mode #toggle-password {
+    color: #fb923c;
+}
+
+.dark-mode #register-message {
+    color: #fca5a5;
+}
+
+/* Smooth theme transition */
+
+body,
+header,
+.login-card,
+input,
+.hero,
+#theme-toggle {
+    transition: background-color 0.3s,
+                color 0.3s,
+                border-color 0.3s;
+}
+/**/
+
+
