@@ -1,95 +1,54 @@
-<mxfile host="app.diagrams.net" modified="2026-11-28T15:00:00.000Z" agent="Antigravity" version="24.0.0" type="device">
+<mxfile host="app.diagrams.net" modified="2026-12-19T11:00:00.000Z" agent="Antigravity" version="24.0.0" type="device">
   <diagram id="food-delivery-erd" name="FoodDeliverySystem-ERD">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="980" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        
-        <!-- Title -->
-        <mxCell id="title" value="CMPE344 — Food Delivery Management System (Entity-Relationship Diagram)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1" vertex="1" parent="1">
-          <mxGeometry x="250" y="20" width="670" height="40" as="geometry" />
+        <mxCell id="title" value="CMPE344 — CampusBites Food Delivery System (10-Table ERD)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="340" y="20" width="720" height="40" as="geometry" />
         </mxCell>
-
-        <!-- USERS entity -->
-        <mxCell id="e_users" value="users&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;email (VARCHAR, UNIQUE)&#xa;password_hash (VARCHAR)&#xa;full_name (VARCHAR)&#xa;role (VARCHAR: customer, owner, courier, admin)&#xa;phone (VARCHAR)&#xa;created_at (TIMESTAMP)" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=0;align=left;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
-          <mxGeometry x="60" y="100" width="220" height="150" as="geometry" />
+        <mxCell id="e_groups" value="user_groups&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;code (VARCHAR, UNIQUE)&#xa;name (VARCHAR)&#xa;can_access_admin (BOOL)&#xa;can_manage_restaurants (BOOL)&#xa;can_deliver (BOOL)&#xa;can_order (BOOL)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="230" height="150" as="geometry" />
         </mxCell>
-
-        <!-- RESTAURANTS entity -->
-        <mxCell id="e_restaurants" value="restaurants&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: owner_id (users.id)&#xa;name (VARCHAR)&#xa;cuisine_type (VARCHAR)&#xa;address (TEXT)&#xa;is_active (BOOLEAN)&#xa;created_at (TIMESTAMP)" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=0;align=left;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
-          <mxGeometry x="360" y="100" width="220" height="150" as="geometry" />
+        <mxCell id="e_users" value="users&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;username (VARCHAR, UNIQUE)&#xa;email (VARCHAR, UNIQUE)&#xa;password_hash (VARCHAR)&#xa;full_name (VARCHAR)&#xa;FK: role -> user_groups(code)&#xa;is_active (BOOLEAN)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="340" y="90" width="240" height="160" as="geometry" />
         </mxCell>
-
-        <!-- MENU_ITEMS entity -->
-        <mxCell id="e_menu" value="menu_items&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: restaurant_id (restaurants.id)&#xa;title (VARCHAR)&#xa;description (TEXT)&#xa;price (DECIMAL)&#xa;is_available (BOOLEAN)" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=0;align=left;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
-          <mxGeometry x="660" y="100" width="220" height="140" as="geometry" />
+        <mxCell id="e_addresses" value="addresses&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: user_id -> users(id)&#xa;title (VARCHAR)&#xa;street_address (TEXT)&#xa;city (VARCHAR)&#xa;is_default (BOOLEAN)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="310" width="230" height="140" as="geometry" />
         </mxCell>
-
-        <!-- ORDERS entity -->
-        <mxCell id="e_orders" value="orders&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: customer_id (users.id)&#xa;FK: restaurant_id (restaurants.id)&#xa;total_amount (DECIMAL)&#xa;status (VARCHAR: pending, preparing, on_the_way, delivered)&#xa;order_date (TIMESTAMP)" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=0;align=left;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
-          <mxGeometry x="360" y="340" width="230" height="150" as="geometry" />
+        <mxCell id="e_restaurants" value="restaurants&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: owner_id -> users(id)&#xa;name (VARCHAR)&#xa;cuisine_type (VARCHAR)&#xa;delivery_fee (NUMERIC)&#xa;min_order_amount (NUMERIC)&#xa;rating (NUMERIC 1..5)&#xa;is_active (BOOLEAN)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="660" y="90" width="240" height="170" as="geometry" />
         </mxCell>
-
-        <!-- ORDER_ITEMS entity -->
-        <mxCell id="e_order_items" value="order_items&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: order_id (orders.id)&#xa;FK: menu_item_id (menu_items.id)&#xa;quantity (INT)&#xa;unit_price (DECIMAL)" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=0;align=left;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
-          <mxGeometry x="660" y="340" width="220" height="130" as="geometry" />
+        <mxCell id="e_categories" value="categories&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;name (VARCHAR, UNIQUE)&#xa;icon (VARCHAR)&#xa;sort_order (INT)&#xa;is_active (BOOLEAN)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="330" width="230" height="130" as="geometry" />
         </mxCell>
-
-        <!-- DELIVERIES entity -->
-        <mxCell id="e_deliveries" value="deliveries&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: order_id (orders.id)&#xa;FK: courier_id (users.id)&#xa;delivery_status (VARCHAR)&#xa;pickup_time (TIMESTAMP)&#xa;delivery_time (TIMESTAMP)" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=0;align=left;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="60" y="340" width="220" height="140" as="geometry" />
+        <mxCell id="e_menu" value="menu_items&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: restaurant_id -> restaurants(id)&#xa;FK: category -> categories(name)&#xa;title (VARCHAR)&#xa;price (NUMERIC)&#xa;calories (INT)&#xa;is_featured (BOOLEAN)&#xa;is_available (BOOLEAN)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="990" y="90" width="250" height="170" as="geometry" />
         </mxCell>
-
-        <!-- REVIEWS entity -->
-        <mxCell id="e_reviews" value="reviews&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: customer_id (users.id)&#xa;FK: restaurant_id (restaurants.id)&#xa;rating (INT: 1-5)&#xa;comment (TEXT)&#xa;created_at (TIMESTAMP)" style="shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=0;align=left;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
-          <mxGeometry x="360" y="560" width="220" height="140" as="geometry" />
+        <mxCell id="e_orders" value="orders&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: customer_id -> users(id)&#xa;FK: restaurant_id -> restaurants(id)&#xa;FK: address_id -> addresses(id)&#xa;subtotal_amount (NUMERIC)&#xa;delivery_fee (NUMERIC)&#xa;discount_amount (NUMERIC)&#xa;total_amount (NUMERIC)&#xa;status (VARCHAR)&#xa;payment_method / payment_status" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="340" y="340" width="260" height="200" as="geometry" />
         </mxCell>
-
-        <!-- Relationships -->
-        <mxCell id="r1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="e_users" target="e_restaurants">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e_order_items" value="order_items&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: order_id -> orders(id)&#xa;FK: menu_item_id -> menu_items(id)&#xa;quantity (INT)&#xa;unit_price (NUMERIC)&#xa;subtotal (GENERATED)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="680" y="360" width="240" height="150" as="geometry" />
         </mxCell>
-        <mxCell id="r1_lbl" value="1 : N (owns)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;" vertex="1" connectable="0" parent="r1">
-          <mxGeometry x="-0.1" relative="1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
+        <mxCell id="e_deliveries" value="deliveries&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: order_id (UNIQUE) -> orders(id)&#xa;FK: courier_id -> users(id)&#xa;status (VARCHAR)&#xa;pickup_time (TIMESTAMPTZ)&#xa;delivery_time (TIMESTAMPTZ)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="590" width="250" height="150" as="geometry" />
         </mxCell>
-
-        <mxCell id="r2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="e_restaurants" target="e_menu">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e_reviews" value="reviews&#xa;----------------------------&#xa;PK: id (SERIAL)&#xa;FK: order_id (UNIQUE) -> orders(id)&#xa;FK: customer_id -> users(id)&#xa;FK: restaurant_id -> restaurants(id)&#xa;rating (INT 1..5)&#xa;comment (TEXT)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="350" y="610" width="250" height="150" as="geometry" />
         </mxCell>
-        <mxCell id="r2_lbl" value="1 : N (offers)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;" vertex="1" connectable="0" parent="r2">
-          <mxGeometry x="-0.1" relative="1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="r3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="e_restaurants" target="e_orders">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="r3_lbl" value="1 : N (receives)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;" vertex="1" connectable="0" parent="r3">
-          <mxGeometry x="-0.1" relative="1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="r4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="e_orders" target="e_order_items">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="r4_lbl" value="1 : N (contains)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;" vertex="1" connectable="0" parent="r4">
-          <mxGeometry x="-0.1" relative="1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="r5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="e_orders" target="e_deliveries">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="r5_lbl" value="1 : 1 (assigned)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;" vertex="1" connectable="0" parent="r5">
-          <mxGeometry x="-0.1" relative="1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
+        <mxCell id="e1" value="1:N" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="e_groups" target="e_users"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" value="1:N" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="e_users" target="e_addresses"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" value="1:N (owns)" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="e_users" target="e_restaurants"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" value="1:N" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="e_restaurants" target="e_menu"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" value="1:N" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="e_categories" target="e_menu"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" value="1:N (places)" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="e_users" target="e_orders"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" value="1:N" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="e_restaurants" target="e_orders"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" value="1:N" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="e_addresses" target="e_orders"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" value="1:N" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="e_orders" target="e_order_items"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" value="1:N" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="e_menu" target="e_order_items"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" value="1:1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="e_orders" target="e_deliveries"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" value="1:1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="e_orders" target="e_reviews"><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

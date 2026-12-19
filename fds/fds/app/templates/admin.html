@@ -1,233 +1,300 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
-
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>CampusBites | Admin</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusBites | Admin Control Center</title>
     <link rel="stylesheet" href="{% static 'admin.css' %}">
-    <script src="{% static 'admin.js' %}" defer></script>
-
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js" defer></script>
+    <script src="{% static 'admin.js' %}" defer></script>
 </head>
-
 <body>
 
-    <header>
-
-        <a class="brand" href="./admin.html">
-            Campus<span>Bites</span>
-        </a>
-
-        <div class="header-right">
-
-            <span class="muted">Admin Portal</span>
-
-            <button id="theme-toggle"
-                    class="theme-toggle"
-                    type="button"
-                    aria-label="Switch color theme"
-                    aria-pressed="false">
-
-                <span>☀</span>
-                <span>☾</span>
-                <span class="theme-thumb"></span>
-
-            </button>
-
-            <form method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button class="logout-btn" type="submit">
-                    Logout
-                </button>
-            </form>
-
-        </div>
-
-    </header>
-
-    <nav id="navigation" aria-label="Admin navigation"></nav>
-
-    <main>
-
-        <div id="demo-notice" class="demo-notice" hidden>
-            <span>Demo mode — sample data, no database writes.</span>
-            <button id="reset-demo" type="button">Reset demo</button>
-        </div>
-
-        <p id="message" role="status" hidden></p>
-
-        <!-- Dashboard -->
-
-        <section id="dashboard-section" class="admin-section">
-
-            <p class="eyebrow">ADMIN DASHBOARD</p>
-
-            <h1>Welcome, {{ name }}!</h1>
-
-            <p class="muted">
-                Manage the CampusBites food delivery system.
-            </p>
-
-            <div id="stats" class="stats-grid"></div>
-
-            <h2>System Overview</h2>
-
-            <div class="charts-grid">
-
-                <div class="card">
-
-                    <h3>Daily Orders</h3>
-
-                    <div class="chart-area">
-                        <canvas id="orders-chart"></canvas>
-                    </div>
-
-                </div>
-
-                <div class="card">
-
-                    <h3>Daily Revenue</h3>
-
-                    <div class="chart-area">
-                        <canvas id="revenue-chart"></canvas>
-                    </div>
-
-                </div>
-
-                <div class="card">
-
-                    <h3>Popular Food Items</h3>
-
-                    <div class="chart-area">
-                        <canvas id="food-chart"></canvas>
-                    </div>
-
-                </div>
-
-                <div class="card">
-
-                    <h3>Order Status</h3>
-
-                    <div class="chart-area">
-                        <canvas id="status-chart"></canvas>
-                    </div>
-
-                </div>
-
+    <div class="admin-shell">
+        <!-- Sidebar Navigation -->
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <a href="/admin/" class="brand-logo">Campus<span>Bites</span></a>
+                <span class="badge-live">● SUPABASE LIVE</span>
             </div>
 
-            <p id="chart-message" class="muted" role="status"></p>
-
-        </section>
-
-
-        <!-- Restaurants -->
-
-        <section id="restaurants-section"
-                 class="admin-section" hidden>
-
-            <h1>Restaurants</h1>
-
-            <button class="primary" id="add-restaurant">
-                Add restaurant
-            </button>
-
-            <p class="muted">
-                View and manage registered restaurants.
-            </p>
-
-            <input id="restaurant-search"
-                   type="search"
-                   placeholder="Search restaurants..."
-                   aria-label="Search restaurants">
-
-            <div id="restaurants-grid" class="cards-grid"></div>
-
-        </section>
-
-
-        <!-- Food Menu -->
-
-        <section id="menu-section"
-                 class="admin-section" hidden>
-
-            <h1>Food Menu</h1>
-
-            <button class="primary" id="add-food">
-                Add food item
-            </button>
-
-            <p class="muted">
-                View food items from registered restaurants.
-            </p>
-
-            <div class="filters">
-
-                <input id="menu-search"
-                       type="search"
-                       placeholder="Search food..."
-                       aria-label="Search food">
-
-                <select id="restaurant-filter"
-                        aria-label="Restaurant">
-                </select>
-
-                <select id="category-filter"
-                        aria-label="Category">
-                </select>
-
-            </div>
-
-            <div id="menu-grid" class="cards-grid"></div>
-
-        </section>
-
-
-        <!-- Database Tables -->
-
-        <div id="table-sections"></div>
-
-
-        <!-- Restaurant and Food Editor -->
-
-        <dialog id="catalog-editor">
-
-            <form id="catalog-form">
-
-                <h2 id="editor-title"></h2>
-
-                <div id="editor-fields"></div>
-
-                <p id="editor-error" role="alert"></p>
-
-                <div class="card-actions">
-
-                    <button type="button"
-                            class="secondary"
-                            id="cancel-editor">
-                        Cancel
+            <div class="sidebar-scroll">
+                <div class="nav-group">
+                    <span class="nav-group-label">Analytics &amp; SQL</span>
+                    <button type="button" class="side-link active" data-tab="overview">
+                        <span>📊</span> Executive Overview
                     </button>
-
-                    <button class="primary" id="save-editor">
-                        Save
+                    <button type="button" class="side-link" data-tab="sql_lab">
+                        <span>⚡</span> SQL Queries &amp; PL/pgSQL
                     </button>
-
                 </div>
 
+                <div class="nav-group">
+                    <span class="nav-group-label">Catalog &amp; Menus</span>
+                    <button type="button" class="side-link" data-tab="restaurants">
+                        <span>🏪</span> Restaurants <small id="cnt-restaurants"></small>
+                    </button>
+                    <button type="button" class="side-link" data-tab="categories">
+                        <span>🏷️</span> Categories <small id="cnt-categories"></small>
+                    </button>
+                    <button type="button" class="side-link" data-tab="menu_items">
+                        <span>🍔</span> Menu Items <small id="cnt-menu_items"></small>
+                    </button>
+                </div>
+
+                <div class="nav-group">
+                    <span class="nav-group-label">Orders &amp; Fulfillment</span>
+                    <button type="button" class="side-link" data-tab="orders">
+                        <span>🧾</span> Orders <small id="cnt-orders"></small>
+                    </button>
+                    <button type="button" class="side-link" data-tab="order_items">
+                        <span>📦</span> Order Line Items
+                    </button>
+                    <button type="button" class="side-link" data-tab="deliveries">
+                        <span>🛵</span> Deliveries
+                    </button>
+                    <button type="button" class="side-link" data-tab="reviews">
+                        <span>⭐</span> Reviews <small id="cnt-reviews"></small>
+                    </button>
+                </div>
+
+                <div class="nav-group">
+                    <span class="nav-group-label">Users &amp; Access Control</span>
+                    <button type="button" class="side-link" data-tab="users">
+                        <span>👥</span> Users <small id="cnt-users"></small>
+                    </button>
+                    <button type="button" class="side-link" data-tab="user_groups">
+                        <span>🛡️</span> User Groups (Roles)
+                    </button>
+                    <button type="button" class="side-link" data-tab="addresses">
+                        <span>📍</span> Delivery Addresses
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <a href="/" class="ghost-btn">↗ Open Customer Storefront</a>
+                <a href="/portal/?tab=owner" class="ghost-btn">↗ Staff Operations Portal</a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="admin-workspace">
+            <header class="admin-topbar">
+                <div class="topbar-left">
+                    <button type="button" class="mobile-menu-btn" id="toggle-sidebar" aria-label="Toggle menu">☰</button>
+                    <div>
+                        <h1 id="page-title">Executive Overview</h1>
+                        <p class="topbar-sub" id="page-subtitle">Real-time telemetry and unrestricted database control across all 10 PostgreSQL tables.</p>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <button type="button" class="btn-secondary" id="refresh-current" title="Reload live database records">↻ Sync DB</button>
+                    <button type="button" class="btn-secondary" id="theme-switch" title="Switch Light / Dark theme">☀ / ☾</button>
+                    <div class="admin-profile-pill">
+                        <span class="role-dot"></span>
+                        <strong>{{ current_user.full_name }}</strong>
+                        <small>({{ current_user.role }})</small>
+                    </div>
+                    <form method="post" action="{% url 'logout' %}" style="margin:0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-danger-outline">Logout</button>
+                    </form>
+                </div>
+            </header>
+
+            <main class="admin-content">
+
+                <!-- VIEW 1: EXECUTIVE OVERVIEW -->
+                <section id="view-overview" class="view-pane">
+                    <div class="kpi-grid" id="kpi-grid"></div>
+
+                    <div class="charts-grid">
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h3>Daily Revenue Trend (TRY)</h3>
+                                <span class="panel-tag">LIVE ORDERS AGGREGATION</span>
+                            </div>
+                            <div class="chart-box"><canvas id="chart-revenue"></canvas></div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h3>Daily Order Volume</h3>
+                                <span class="panel-tag">PIPELINE THROUGHPUT</span>
+                            </div>
+                            <div class="chart-box"><canvas id="chart-orders"></canvas></div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h3>Top-Selling Menu Items</h3>
+                                <span class="panel-tag">UNITS ORDERED</span>
+                            </div>
+                            <div class="chart-box"><canvas id="chart-dishes"></canvas></div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h3>Order Status Distribution</h3>
+                                <span class="panel-tag">CURRENT STATES</span>
+                            </div>
+                            <div class="chart-box"><canvas id="chart-status"></canvas></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: UNIVERSAL FULL-TAMPER TABLE MANAGER -->
+                <section id="view-table" class="view-pane" hidden>
+                    <div class="toolbar-panel">
+                        <div class="toolbar-filters">
+                            <input type="search" id="table-search" placeholder="Search any column, ID, name, status..." aria-label="Search records">
+                            <select id="table-filter-1" hidden></select>
+                            <select id="table-filter-2" hidden></select>
+                        </div>
+                        <div class="toolbar-actions">
+                            <span class="record-counter" id="record-counter">0 records</span>
+                            <button type="button" class="btn-primary" id="btn-create-record">+ Add Record</button>
+                        </div>
+                    </div>
+
+                    <div class="panel table-panel">
+                        <div class="table-scroll">
+                            <table class="data-table">
+                                <thead id="table-head"></thead>
+                                <tbody id="table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: STATISTICAL SQL QUERIES, VIEWS & PL/PGSQL CONSOLE -->
+                <section id="view-sql_lab" class="view-pane" hidden>
+                    <div class="sql-tabs">
+                        <button type="button" class="sql-subtab active" data-sqltab="queries">8 Statistical Management Queries</button>
+                        <button type="button" class="sql-subtab" data-sqltab="views">3 PostgreSQL Views</button>
+                        <button type="button" class="sql-subtab" data-sqltab="routines">PL/pgSQL Functions &amp; Procedures Lab</button>
+                    </div>
+
+                    <div id="sqltab-queries">
+                        <div id="queries-container"></div>
+                    </div>
+
+                    <div id="sqltab-views" hidden>
+                        <div id="views-container"></div>
+                    </div>
+
+                    <div id="sqltab-routines" hidden>
+                        <div class="panel">
+                            <div class="panel-head">
+                                <div>
+                                    <h3>Interactive PL/pgSQL Routine Executor</h3>
+                                    <p class="topbar-sub">Execute live PostgreSQL stored procedures and user-defined functions directly against Supabase.</p>
+                                </div>
+                                <span class="panel-tag">10 DEPLOYED ROUTINES &amp; TRIGGERS</span>
+                            </div>
+
+                            <form id="routine-form" class="routine-runner-grid">
+                                <label>
+                                    Routine to Execute
+                                    <select id="routine-select">
+                                        <option value="fn_calculate_order_total">FUNCTION fn_calculate_order_total(p_order_id)</option>
+                                        <option value="fn_get_restaurant_avg_rating">FUNCTION fn_get_restaurant_avg_rating(p_restaurant_id)</option>
+                                        <option value="fn_get_customer_lifetime_stats">FUNCTION fn_get_customer_lifetime_stats(p_user_id)</option>
+                                        <option value="sp_apply_order_discount">PROCEDURE sp_apply_order_discount(p_order_id, p_discount_percent)</option>
+                                        <option value="sp_complete_delivery">PROCEDURE sp_complete_delivery(p_order_id, p_courier_id, p_notes)</option>
+                                    </select>
+                                </label>
+
+                                <div id="routine-params" class="routine-params"></div>
+
+                                <div style="display:flex;align-items:end;">
+                                    <button type="submit" class="btn-primary" style="width:100%;">▶ Execute Routine on Supabase</button>
+                                </div>
+                            </form>
+
+                            <div id="routine-result" hidden style="margin-top:20px;">
+                                <pre class="sql-code" id="routine-sql"></pre>
+                                <div class="table-scroll" id="routine-table-wrap"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- UNIVERSAL ENTITY CREATE / EDIT MODAL -->
+    <dialog id="entity-modal" class="admin-modal">
+        <form id="entity-form">
+            <div class="modal-header">
+                <h2 id="modal-title">Edit Record</h2>
+                <button type="button" class="btn-icon" id="modal-close">✕</button>
+            </div>
+            <div id="modal-fields" class="modal-fields"></div>
+            <p id="modal-error" class="modal-error" hidden></p>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" id="modal-cancel">Cancel</button>
+                <button type="submit" class="btn-primary" id="modal-save">Save Changes</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- ORDER LINE-ITEMS & PROMO DISCOUNT TAMPER MODAL -->
+    <dialog id="order-items-modal" class="admin-modal modal-wide">
+        <div class="modal-header">
+            <div>
+                <h2 id="oi-modal-title">Order Line Items</h2>
+                <p class="topbar-sub" id="oi-modal-sub"></p>
+            </div>
+            <button type="button" class="btn-icon" id="oi-modal-close">✕</button>
+        </div>
+
+        <div class="oi-summary-bar" id="oi-summary-bar"></div>
+
+        <div class="table-scroll" style="margin:14px 0;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Dish</th>
+                        <th>Quantity</th>
+                        <th>Unit Price (TRY)</th>
+                        <th>Subtotal</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="oi-tbody"></tbody>
+            </table>
+        </div>
+
+        <div class="oi-forms-split">
+            <form id="oi-add-form" class="oi-subbox">
+                <h4>+ Add Line Item to Order</h4>
+                <div class="modal-row-3">
+                    <label>Dish <select id="oi-add-dish" required></select></label>
+                    <label>Qty <input type="number" id="oi-add-qty" value="1" min="1" required></label>
+                    <label>Unit Price (blank = menu price) <input type="number" id="oi-add-price" step="0.01" min="0" placeholder="Auto"></label>
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top:10px;">Add Dish Line</button>
             </form>
 
-        </dialog>
+            <form id="oi-discount-form" class="oi-subbox">
+                <h4>🏷️ Apply Promo via <code>sp_apply_order_discount</code></h4>
+                <div style="display:flex;gap:10px;align-items:end;">
+                    <label style="flex:1;">Discount % (0–100)
+                        <input type="number" id="oi-discount-pct" min="0" max="100" step="1" value="15" required>
+                    </label>
+                    <button type="submit" class="btn-secondary">Apply % Discount</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
 
-    </main>
-
-    <footer>
-        CampusBites · CMPE344 Food Delivery Project
-    </footer>
+    <div id="admin-toast" class="admin-toast" hidden></div>
 
 </body>
-
 </html>

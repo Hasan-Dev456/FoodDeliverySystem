@@ -443,6 +443,67 @@ input,
                 color 0.3s,
                 border-color 0.3s;
 }
-/**/
+
+/* Demo Quick-Fill Box & Multi-column Auth Forms */
+.demo-accounts-box {
+    margin-top: 22px;
+    padding: 14px;
+    border-radius: 14px;
+    background: #fff7ed;
+    border: 1px dashed #fdba74;
+}
+body.dark-mode .demo-accounts-box {
+    background: #1a1d24;
+    border-color: #52525b;
+}
+.demo-accounts-title {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #9a3412;
+}
+body.dark-mode .demo-accounts-title {
+    color: #fb923c;
+}
+.demo-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+.demo-pill {
+    cursor: pointer;
+    border: 1px solid #fed7aa;
+    background: #ffffff;
+    color: #292524;
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+}
+.demo-pill:hover {
+    border-color: #c2410c;
+    background: #ffedd5;
+}
+body.dark-mode .demo-pill {
+    background: #27272a;
+    color: #f4f4f5;
+    border-color: #3f3f46;
+}
+body.dark-mode .demo-pill:hover {
+    border-color: #fb923c;
+    background: #3f3f46;
+}
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+@media (max-width: 640px) {
+    .form-row-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
 
 

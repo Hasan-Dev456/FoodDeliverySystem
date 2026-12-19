@@ -4,12 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>CampusBites | Home</title>
-
+    <title>CampusBites | Order Fresh Food</title>
     <link rel="stylesheet" href="{% static 'style.css' %}">
     <link rel="stylesheet" href="{% static 'home.css' %}">
-
     <script src="{% static 'script.js' %}" defer></script>
     <script src="{% static 'home.js' %}" defer></script>
 </head>
@@ -17,138 +14,178 @@
 <body class="customer-page">
 
     <header class="customer-header">
-
-        <a href="#home" class="brand">
-            Campus<span>Bites</span>
-        </a>
+        <div class="brand-cluster">
+            <a href="/" class="brand">Campus<span>Bites</span></a>
+            <span class="role-chip">{{ current_user.role|upper }}</span>
+        </div>
 
         <nav class="customer-nav">
-            <a href="#home" class="active">Home</a>
-            <a href="./orders.html">My Orders</a>
-            <button type="button" class="cart-link" id="open-cart">Cart <span id="cart-count">0</span></button>
-            <a href="./profile.html">Profile</a>
+            <a href="/" class="active">Storefront</a>
+            <a href="{% url 'orders_page' %}">My Orders</a>
+            <a href="{% url 'profile_page' %}">Profile &amp; Addresses</a>
 
-            <form method="post" action="{% url 'logout' %}">
+            {% if user_perms.can_access_admin %}
+                <a href="{% url 'admin_dashboard' %}" class="portal-pill">🛡️ Admin Center</a>
+            {% endif %}
+            {% if user_perms.can_manage_restaurants %}
+                <a href="/portal/?tab=owner" class="portal-pill">👨‍🍳 Kitchen Portal</a>
+            {% endif %}
+            {% if user_perms.can_deliver %}
+                <a href="/portal/?tab=courier" class="portal-pill">🛵 Courier Dispatch</a>
+            {% endif %}
+
+            <button type="button" class="cart-link" id="open-cart">
+                🛒 Cart <span id="cart-count" class="cart-badge">0</span>
+            </button>
+
+            <form method="post" action="{% url 'logout' %}" style="margin:0;">
                 {% csrf_token %}
                 <button type="submit" class="logout-btn">Logout</button>
             </form>
         </nav>
 
-        <button id="theme-toggle" class="theme-toggle"
-                type="button"
-                aria-label="Switch color theme"
-                aria-pressed="false">
-
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false">
             <span class="toggle-track">
                 <span class="track-icon sun">☀</span>
                 <span class="track-icon moon">☾</span>
             </span>
-
             <span class="theme-thumb">
                 <span class="theme-thumb-icon">☀</span>
             </span>
-
         </button>
-
     </header>
 
     <main class="customer-main">
 
         <div id="home-view">
-        <section class="home-hero">
+            <section class="home-hero">
+                <div class="hero-content">
+                    <span class="hero-label">WELCOME, {{ current_user.full_name|upper }} · LIVE DATABASE MENU</span>
+                    <h1>Good food,<br>delivered to your door.</h1>
+                    <p>
+                        Every restaurant, category, price, and review below is fetched live from our Supabase PostgreSQL database.
+                    </p>
 
-            <div class="hero-content">
+                    <form class="food-search" id="food-search">
+                        <input type="search" id="search-input" placeholder="Search dishes, cuisines, or restaurants..." aria-label="Search for food">
+                        <button type="submit">Search</button>
+                    </form>
+                </div>
+                <div class="hero-food" aria-hidden="true">🍔</div>
+            </section>
 
-                <span class="hero-label">
-                    YOUR CAMPUS. YOUR FOOD.
-                </span>
+            <section class="food-categories">
+                <div class="section-heading">
+                    <div>
+                        <span class="hero-label">BROWSE BY CATEGORY</span>
+                        <h2>Explore categories</h2>
+                    </div>
+                </div>
+                <div id="category-grid" class="category-grid">
+                    <p class="catalog-muted">Loading categories from database...</p>
+                </div>
+            </section>
 
-                <h1>
-                    Good food,<br>
-                    delivered to your door.
-                </h1>
+            <section class="catalog-section">
+                <div class="section-heading">
+                    <div>
+                        <span class="hero-label">CAMPUS PARTNERS</span>
+                        <h2>Choose your restaurant</h2>
+                    </div>
+                    <span class="catalog-muted" id="catalog-summary">Loading restaurants...</span>
+                </div>
+                <div id="restaurant-grid" class="restaurant-grid">
+                    <p class="catalog-muted">Loading live restaurants from Supabase...</p>
+                </div>
+            </section>
 
-                <p>
-                    Discover your favorite meals from
-                    restaurants around campus.
-                </p>
-
-                <form class="food-search" id="food-search">
-                    <input type="search"
-                           id="search-input"
-                           placeholder="What are you craving?"
-                           aria-label="Search for food">
-
-                    <button type="submit">Search</button>
-                </form>
-
-            </div>
-
-            <div class="hero-food" aria-hidden="true">
-                🍔
-            </div>
-
-        </section>
-
-        <!--<section class="food-categories">
-
-            <h2>Explore categories</h2>
-
-            <div class="category-grid">
-                <button class="category-card selected" data-category="All"><span>🍽️</span>All</button>
-
-                <button class="category-card">
-                    <span>🍔</span>
-                    Burgers
-                </button>
-
-                <button class="category-card">
-                    <span>🍕</span>
-                    Pizza
-                </button>
-
-                <button class="category-card">
-                    <span>🍗</span>
-                    Chicken
-                </button>
-
-                <button class="category-card">
-                    <span>🍣</span>
-                    Sushi
-                </button>
-                <button class="category-card"><span>🍝</span>Pasta</button>
-                <button class="category-card"><span>🍜</span>Ramen</button>
-
-                <button class="category-card">
-                    <span>🍩</span>
-                    Desserts
-                </button>
-
-                <button class="category-card">
-                    <span>🥤</span>
-                    Drinks
-                </button>
-
-            </div>
-
-        </section>-->
-
-        <section class="catalog-section">
-            <div class="section-heading"><div><span class="hero-label">EXPLORE THE WORLD</span><h2>Choose your restaurant</h2></div><span class="catalog-muted">3 cuisines · 3 restaurants</span></div>
-            <div id="restaurant-grid" class="restaurant-grid"></div>
-        </section>
-        <section class="catalog-section" id="recommendations">
-            <div class="section-heading"><div><span class="hero-label">MADE FOR YOUR CRAVINGS</span><h2 id="recommendation-title">Recommended for you</h2></div><button type="button" class="outline-action" id="reset-filter">Show all</button></div>
-            <div id="recommendation-grid" class="meal-grid"></div>
-        </section>
+            <section class="catalog-section" id="recommendations">
+                <div class="section-heading">
+                    <div>
+                        <span class="hero-label">FRESH FROM THE KITCHEN</span>
+                        <h2 id="recommendation-title">Featured campus dishes</h2>
+                    </div>
+                    <button type="button" class="outline-action" id="reset-filter">Show all dishes</button>
+                </div>
+                <div id="recommendation-grid" class="meal-grid">
+                    <p class="catalog-muted">Loading live menu items...</p>
+                </div>
+            </section>
         </div>
+
         <section id="restaurant-view" hidden></section>
-        <dialog id="cart-dialog" class="cart-dialog"><div class="section-heading"><h2>Your cart</h2><button id="close-cart" class="outline-action" type="button">Close</button></div><div id="cart-items"></div><div class="cart-total"><strong>Subtotal</strong><strong id="cart-total">₺0</strong></div><p class="catalog-muted">Preview only — checkout and delivery are not connected yet.</p></dialog>
+
+        <!-- Live Cart & Checkout Modal -->
+        <dialog id="cart-dialog" class="cart-dialog">
+            <div class="section-heading">
+                <div>
+                    <span class="hero-label" id="cart-restaurant-label">YOUR ORDER</span>
+                    <h2>Cart &amp; Checkout</h2>
+                </div>
+                <button id="close-cart" class="outline-action" type="button">✕ Close</button>
+            </div>
+
+            <div id="cart-items"></div>
+
+            <div id="checkout-panel" hidden>
+                <div class="cart-breakdown">
+                    <div class="breakdown-row">
+                        <span>Items Subtotal</span>
+                        <span id="cart-subtotal">₺0.00</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span>Delivery Fee</span>
+                        <span id="cart-delivery-fee">₺0.00</span>
+                    </div>
+                    <div class="breakdown-row total-line">
+                        <strong>Total Payable</strong>
+                        <strong id="cart-total">₺0.00</strong>
+                    </div>
+                    <p id="cart-min-warning" class="min-order-warning" hidden></p>
+                </div>
+
+                <form id="checkout-form" class="checkout-form">
+                    <label for="checkout-address">Delivery Address</label>
+                    <div class="address-picker-row">
+                        <select id="checkout-address" required></select>
+                        <button type="button" class="outline-action" id="toggle-inline-address">+ New</button>
+                    </div>
+
+                    <div id="inline-address-box" class="inline-address-box" hidden>
+                        <div class="form-row-2">
+                            <input type="text" id="new-addr-title" placeholder="Label (e.g. Dorm, Lab)">
+                            <input type="text" id="new-addr-city" value="Nicosia" placeholder="City">
+                        </div>
+                        <input type="text" id="new-addr-street" placeholder="Full street / building / room number">
+                        <button type="button" class="catalog-button" id="save-inline-address">Save &amp; Select Address</button>
+                    </div>
+
+                    <label for="checkout-payment">Payment Method</label>
+                    <select id="checkout-payment" required>
+                        <option value="credit_card">💳 Credit / Debit Card</option>
+                        <option value="campus_card">🎓 CIU Campus Meal Card</option>
+                        <option value="online_wallet">📱 Digital Wallet</option>
+                        <option value="cash_on_delivery">💵 Cash on Delivery</option>
+                    </select>
+
+                    <label for="checkout-notes">Special Instructions (Optional)</label>
+                    <textarea id="checkout-notes" rows="2" placeholder="Doorbell notes, extra sauce, allergies..."></textarea>
+
+                    <p id="checkout-error" class="error" hidden></p>
+
+                    <div class="checkout-actions">
+                        <button type="button" class="outline-action" id="clear-cart-btn">Clear Cart</button>
+                        <button type="submit" class="catalog-button" id="place-order-btn">Place Order Now →</button>
+                    </div>
+                </form>
+            </div>
+        </dialog>
+
         <p id="cart-notice" class="cart-notice" role="status" hidden></p>
     </main>
 
     <footer>
-        CampusBites · Fresh food, happy campus. · Demo menu and estimated delivery times
+        CampusBites · Live Supabase PostgreSQL Storefront · CMPE344 Project
     </footer>
 
 </body>

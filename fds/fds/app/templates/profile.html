@@ -1,0 +1,337 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusBites | Profile &amp; Addresses</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'home.css' %}">
+    <script src="{% static 'script.js' %}" defer></script>
+</head>
+<body class="customer-page">
+
+    <header class="customer-header">
+        <div class="brand-cluster">
+            <a href="/" class="brand">Campus<span>Bites</span></a>
+            <span class="role-chip">{{ current_user.role|upper }}</span>
+        </div>
+
+        <nav class="customer-nav">
+            <a href="/">Storefront</a>
+            <a href="{% url 'orders_page' %}">My Orders</a>
+            <a href="{% url 'profile_page' %}" class="active">Profile &amp; Addresses</a>
+            {% if user_perms.can_access_admin %}
+                <a href="{% url 'admin_dashboard' %}" class="portal-pill">🛡️ Admin Center</a>
+            {% endif %}
+            {% if user_perms.can_manage_restaurants %}
+                <a href="/portal/?tab=owner" class="portal-pill">👨‍🍳 Kitchen Portal</a>
+            {% endif %}
+            {% if user_perms.can_deliver %}
+                <a href="/portal/?tab=courier" class="portal-pill">🛵 Courier Dispatch</a>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </nav>
+
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false">
+            <span class="toggle-track"><span class="track-icon sun">☀</span><span class="track-icon moon">☾</span></span>
+            <span class="theme-thumb"><span class="theme-thumb-icon">☀</span></span>
+        </button>
+    </header>
+
+    <main class="customer-main">
+        <div class="page-banner">
+            <div>
+                <span class="hero-label">ACCOUNT SETTINGS &amp; PL/PGSQL CUSTOMER ANALYTICS</span>
+                <h1>{{ current_user.full_name }}</h1>
+                <p>Manage your personal credentials and saved campus/city delivery addresses.</p>
+            </div>
+        </div>
+
+        <!-- Populated by PL/pgSQL function fn_get_customer_lifetime_stats -->
+        <div class="stats-strip" id="lifetime-stats">
+            <div class="stat-tile"><span>Total Orders</span><strong id="st-orders">—</strong></div>
+            <div class="stat-tile"><span>Delivered</span><strong id="st-delivered">—</strong></div>
+            <div class="stat-tile"><span>Lifetime Spend</span><strong id="st-spend">—</strong></div>
+            <div class="stat-tile"><span>Avg Order Value</span><strong id="st-avg">—</strong></div>
+            <div class="stat-tile"><span>Favorite Cuisine</span><strong id="st-cuisine">—</strong></div>
+        </div>
+
+        <div class="two-col-grid">
+            <section class="panel-card">
+                <span class="hero-label">PUBLIC.USERS RECORD</span>
+                <h2 style="margin:6px 0 14px;font-size:22px;">Account Profile</h2>
+                <form id="profile-form" class="checkout-form">
+                    <label for="pf-fullname">Full Name</label>
+                    <input id="pf-fullname" type="text" required>
+
+                    <div class="form-row-2">
+                        <div>
+                            <label for="pf-username">Username</label>
+                            <input id="pf-username" type="text" required>
+                        </div>
+                        <div>
+                            <label for="pf-phone">Phone</label>
+                            <input id="pf-phone" type="tel">
+                        </div>
+                    </div>
+
+                    <label for="pf-email">Email Address</label>
+                    <input id="pf-email" type="email" required>
+
+                    <hr style="border:none;border-top:1px solid var(--home-border);margin:18px 0 6px;">
+                    <span class="catalog-muted">Optional Password Change (leave blank to keep current password)</span>
+
+                    <div class="form-row-2">
+                        <div>
+                            <label for="pf-curr-pass">Current Password</label>
+                            <input id="pf-curr-pass" type="password" placeholder="Current password">
+                        </div>
+                        <div>
+                            <label for="pf-new-pass">New Password</label>
+                            <input id="pf-new-pass" type="password" placeholder="Min 6 chars">
+                        </div>
+                    </div>
+
+                    <p id="pf-error" class="error" hidden></p>
+                    <div style="margin-top:18px;">
+                        <button type="submit" class="catalog-button" style="width:100%;">Save Profile Changes</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+                    <div>
+                        <span class="hero-label">PUBLIC.ADDRESSES CRUD</span>
+                        <h2 style="margin:6px 0 0;font-size:22px;">Delivery Address Book</h2>
+                    </div>
+                    <button type="button" class="catalog-button" id="open-add-address">+ Add Address</button>
+                </div>
+
+                <div id="addresses-list">
+                    <p class="catalog-muted">Loading addresses...</p>
+                </div>
+            </section>
+        </div>
+
+        <dialog id="addr-dialog" class="cart-dialog">
+            <div class="section-heading">
+                <h2 id="addr-dialog-title">Add Delivery Address</h2>
+                <button type="button" class="outline-action" id="close-addr">✕ Close</button>
+            </div>
+            <form id="addr-form" class="checkout-form">
+                <input type="hidden" id="addr-id">
+                <div class="form-row-2">
+                    <div>
+                        <label for="addr-title">Label (e.g. Dorm, Home, Lab)</label>
+                        <input id="addr-title" type="text" required placeholder="Campus Dorm">
+                    </div>
+                    <div>
+                        <label for="addr-city">City</label>
+                        <input id="addr-city" type="text" required value="Nicosia">
+                    </div>
+                </div>
+                <label for="addr-street">Street / Building / Room Details</label>
+                <input id="addr-street" type="text" required placeholder="CIU Soli Residence Block B, Room 304">
+
+                <div class="form-row-2">
+                    <div>
+                        <label for="addr-postal">Postal Code</label>
+                        <input id="addr-postal" type="text" placeholder="99258">
+                    </div>
+                    <div style="display:flex;align-items:end;padding-bottom:8px;">
+                        <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;">
+                            <input id="addr-default" type="checkbox" style="width:auto;">
+                            Set as default address
+                        </label>
+                    </div>
+                </div>
+
+                <p id="addr-error" class="error" hidden></p>
+                <div class="checkout-actions">
+                    <button type="submit" class="catalog-button">Save Address</button>
+                </div>
+            </form>
+        </dialog>
+
+        <p id="cart-notice" class="cart-notice" role="status" hidden></p>
+    </main>
+
+    <footer>CampusBites · Profile &amp; Address Book · CMPE344 Project</footer>
+
+    <script>
+    (() => {
+        const $ = id => document.getElementById(id);
+        const csrf = () => document.querySelector('[name="csrfmiddlewaretoken"]')?.value || '';
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const money = n => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(Number(n || 0));
+        let addresses = [];
+
+        function toast(msg) {
+            const el = $('cart-notice');
+            el.textContent = msg;
+            el.hidden = false;
+            setTimeout(() => { el.hidden = true; }, 2400);
+        }
+
+        async function loadProfile() {
+            const res = await fetch('/api/customer/profile/', { headers: { Accept: 'application/json' } });
+            const data = await res.json();
+            const p = data.profile;
+            const s = data.stats;
+            $('pf-fullname').value = p.full_name;
+            $('pf-username').value = p.username;
+            $('pf-email').value = p.email;
+            $('pf-phone').value = p.phone;
+
+            $('st-orders').textContent = s.total_orders;
+            $('st-delivered').textContent = s.delivered_orders;
+            $('st-spend').textContent = money(s.lifetime_spend);
+            $('st-avg').textContent = money(s.avg_order_value);
+            $('st-cuisine').textContent = s.favorite_cuisine;
+        }
+
+        async function loadAddresses() {
+            const res = await fetch('/api/customer/addresses/', { headers: { Accept: 'application/json' } });
+            const data = await res.json();
+            addresses = data.addresses || [];
+            if (!addresses.length) {
+                $('addresses-list').innerHTML = '<p class="catalog-muted">No saved addresses yet. Add your first delivery address!</p>';
+                return;
+            }
+            $('addresses-list').innerHTML = addresses.map(a => `
+                <div style="padding:14px;border:1px solid var(--home-border);border-radius:14px;margin-bottom:12px;background:var(--home-bg);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <strong>📍 ${esc(a.title)} ${a.is_default ? '<span class="role-chip">DEFAULT</span>' : ''}</strong>
+                        <div style="display:flex;gap:6px;">
+                            ${!a.is_default ? `<button type="button" class="outline-action" data-default-addr="${a.id}" style="padding:5px 10px;font-size:12px;">Make Default</button>` : ''}
+                            <button type="button" class="outline-action" data-edit-addr="${a.id}" style="padding:5px 10px;font-size:12px;">Edit</button>
+                            <button type="button" class="outline-action" data-del-addr="${a.id}" style="padding:5px 10px;font-size:12px;color:#dc2626;border-color:#dc2626;">Delete</button>
+                        </div>
+                    </div>
+                    <p class="catalog-muted" style="margin:6px 0 0;">${esc(a.street_address)}, ${esc(a.city)} ${a.postal_code ? '(' + esc(a.postal_code) + ')' : ''}</p>
+                </div>
+            `).join('');
+        }
+
+        $('profile-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            $('pf-error').hidden = true;
+            const res = await fetch('/api/customer/profile/', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf() },
+                body: JSON.stringify({
+                    full_name: $('pf-fullname').value.trim(),
+                    username: $('pf-username').value.trim(),
+                    email: $('pf-email').value.trim(),
+                    phone: $('pf-phone').value.trim(),
+                    current_password: $('pf-curr-pass').value,
+                    new_password: $('pf-new-pass').value,
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                $('pf-error').textContent = data.error || 'Update failed.';
+                $('pf-error').hidden = false;
+                return;
+            }
+            $('pf-curr-pass').value = '';
+            $('pf-new-pass').value = '';
+            toast(data.message);
+            await loadProfile();
+        });
+
+        $('open-add-address').addEventListener('click', () => {
+            $('addr-id').value = '';
+            $('addr-title').value = '';
+            $('addr-city').value = 'Nicosia';
+            $('addr-street').value = '';
+            $('addr-postal').value = '';
+            $('addr-default').checked = !addresses.length;
+            $('addr-dialog-title').textContent = 'Add Delivery Address';
+            $('addr-error').hidden = true;
+            $('addr-dialog').showModal();
+        });
+
+        $('close-addr').addEventListener('click', () => $('addr-dialog').close());
+
+        document.addEventListener('click', async e => {
+            const editBtn = e.target.closest('[data-edit-addr]');
+            if (editBtn) {
+                const a = addresses.find(x => String(x.id) === String(editBtn.dataset.editAddr));
+                if (!a) return;
+                $('addr-id').value = a.id;
+                $('addr-title').value = a.title;
+                $('addr-city').value = a.city;
+                $('addr-street').value = a.street_address;
+                $('addr-postal').value = a.postal_code;
+                $('addr-default').checked = a.is_default;
+                $('addr-dialog-title').textContent = 'Edit Delivery Address';
+                $('addr-error').hidden = true;
+                $('addr-dialog').showModal();
+                return;
+            }
+
+            const defBtn = e.target.closest('[data-default-addr]');
+            if (defBtn) {
+                await fetch(`/api/customer/addresses/${defBtn.dataset.defaultAddr}/`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf() },
+                    body: JSON.stringify({ is_default: true }),
+                });
+                toast('Default address updated.');
+                await loadAddresses();
+                return;
+            }
+
+            const delBtn = e.target.closest('[data-del-addr]');
+            if (delBtn) {
+                if (!confirm('Remove this address?')) return;
+                const res = await fetch(`/api/customer/addresses/${delBtn.dataset.delAddr}/`, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRFToken': csrf() },
+                });
+                const data = await res.json();
+                toast(data.message || data.error);
+                await loadAddresses();
+            }
+        });
+
+        $('addr-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            $('addr-error').hidden = true;
+            const id = $('addr-id').value;
+            const url = id ? `/api/customer/addresses/${id}/` : '/api/customer/addresses/';
+            const method = id ? 'PATCH' : 'POST';
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf() },
+                body: JSON.stringify({
+                    title: $('addr-title').value.trim(),
+                    city: $('addr-city').value.trim(),
+                    street_address: $('addr-street').value.trim(),
+                    postal_code: $('addr-postal').value.trim(),
+                    is_default: $('addr-default').checked,
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                $('addr-error').textContent = data.error || 'Could not save address.';
+                $('addr-error').hidden = false;
+                return;
+            }
+            $('addr-dialog').close();
+            toast(data.message);
+            await loadAddresses();
+        });
+
+        loadProfile();
+        loadAddresses();
+    })();
+    </script>
+</body>
+</html>

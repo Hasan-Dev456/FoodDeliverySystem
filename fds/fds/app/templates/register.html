@@ -4,9 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <title>CampusBites | Register</title>
-
     <link rel="stylesheet" href="{% static 'style.css' %}">
     <script src="{% static 'script.js' %}" defer></script>
 </head>
@@ -17,124 +15,115 @@
         <a class="brand" href="/">Campus<span>Bites</span></a>
         <span class="tag">Campus food delivery</span>
         <div class="header-right">
-    <button id="theme-toggle" class="theme-toggle" type="button"
-            aria-label="Switch color theme" aria-pressed="false">
-        <span class="toggle-track">
-            <span class="track-icon sun">☀</span>
-            <span class="track-icon moon">☾</span>
-        </span>
-
-        <span class="theme-thumb">
-            <span class="theme-thumb-icon">☀</span>
-        </span>
-    </button>
-</div>
+            <button id="theme-toggle" class="theme-toggle" type="button"
+                    aria-label="Switch color theme" aria-pressed="false">
+                <span class="toggle-track">
+                    <span class="track-icon sun">☀</span>
+                    <span class="track-icon moon">☾</span>
+                </span>
+                <span class="theme-thumb">
+                    <span class="theme-thumb-icon">☀</span>
+                </span>
+            </button>
+        </div>
     </header>
 
     <main class="login-layout">
 
         <section class="hero">
-            <span class="eyebrow">
-                FRESH FOOD · CAMPUS DELIVERY
-            </span>
-
+            <span class="eyebrow">FRESH FOOD · CAMPUS DELIVERY</span>
             <h1>Good food.<br>Starts here.</h1>
-
             <p>
-                Create your account and discover
-                your favorite campus restaurants.
+                Create your CampusBites account to order from campus restaurants,
+                save delivery addresses, and rate your meals.
             </p>
-
-            <div class="hero-note">
-                Browse · Order · Enjoy
-            </div>
+            <div class="hero-note">Browse · Order · Track · Review</div>
         </section>
 
         <section class="login-card">
-
-            <span class="eyebrow accent">
-                CUSTOMER REGISTRATION
-            </span>
-
+            <span class="eyebrow accent">CUSTOMER REGISTRATION</span>
             <h2>Create an account</h2>
+            <p class="muted">Join CampusBites today.</p>
 
-            <p class="muted">
-                Join CampusBites today.
-            </p>
+            {% if error %}
+                <p class="error" role="alert">{{ error }}</p>
+            {% endif %}
 
             <form id="register-form" method="post" action="{% url 'register' %}">
                 {% csrf_token %}
-                {{ form.errors }}
 
-                <label for="username">Username</label>
-
-                <input
-                    id="username"
-                    name="username"
-                    type="text"
-                    placeholder="Username"
-                    maxlength="150"
-                    autocomplete="username"
-                    required
-                >
-
-                <label for="password">Password</label>
-
-                <div class="password-field">
-
-                    <input
-                        id="password"
-                        name="password1"
-                        type="password"
-                        placeholder="Create a password"
-                        minlength="8"
-                        maxlength="256"
-                        autocomplete="new-password"
-                        required
-                    >
-
-                    <button
-                        id="toggle-password"
-                        type="button"
-                        aria-label="Show password"
-                        aria-pressed="false">
-                        Show
-                    </button>
-
+                <div class="form-row-2">
+                    <div>
+                        <label for="full_name">Full Name</label>
+                        <input id="full_name" name="full_name" type="text" placeholder="e.g. Kerem Yilmaz"
+                               value="{{ form_data.full_name|default:'' }}" maxlength="150" required>
+                    </div>
+                    <div>
+                        <label for="username">Username</label>
+                        <input id="username" name="username" type="text" placeholder="e.g. kerem"
+                               value="{{ form_data.username|default:'' }}" maxlength="100" autocomplete="username" required>
+                    </div>
                 </div>
 
-                <label for="confirm_password">
-                    Confirm password
-                </label>
+                <div class="form-row-2">
+                    <div>
+                        <label for="email">Email Address</label>
+                        <input id="email" name="email" type="email" placeholder="kerem@ciu.edu.tr"
+                               value="{{ form_data.email|default:'' }}" maxlength="255" autocomplete="email" required>
+                    </div>
+                    <div>
+                        <label for="phone">Phone (Optional)</label>
+                        <input id="phone" name="phone" type="tel" placeholder="+90 533 000 0000"
+                               value="{{ form_data.phone|default:'' }}" maxlength="30">
+                    </div>
+                </div>
 
-                <input
-                    id="confirm_password"
-                    name="password2"
-                    type="password"
-                    placeholder="Repeat your password"
-                    autocomplete="new-password"
-                    required
-                >
+                <div class="form-row-2">
+                    <div>
+                        <label for="street_address">Default Delivery Address (Optional)</label>
+                        <input id="street_address" name="street_address" type="text"
+                               placeholder="CIU Soli Dorm Block A, Rm 201"
+                               value="{{ form_data.street_address|default:'' }}">
+                    </div>
+                    <div>
+                        <label for="city">City</label>
+                        <input id="city" name="city" type="text"
+                               value="{{ form_data.city|default:'Nicosia' }}" maxlength="100">
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div>
+                        <label for="password">Password</label>
+                        <div class="password-field">
+                            <input id="password" name="password1" type="password"
+                                   placeholder="Min 6 characters" minlength="6" maxlength="256"
+                                   autocomplete="new-password" required>
+                            <button id="toggle-password" type="button" aria-label="Show password" aria-pressed="false">Show</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="confirm_password">Confirm Password</label>
+                        <input id="confirm_password" name="password2" type="password"
+                               placeholder="Repeat password" autocomplete="new-password" required>
+                    </div>
+                </div>
 
                 <p id="register-message" role="status"></p>
 
-                <button class="primary" type="submit">
-                    Create account
-                </button>
-
+                <button class="primary" type="submit">Create account</button>
             </form>
 
             <p class="muted small">
                 Already have an account?
                 <a class="auth-link" href="{% url 'login' %}">Sign in</a>
             </p>
-
         </section>
 
     </main>
 
     <footer>
-        CampusBites · CMPE344 Food Delivery Project
+        CampusBites · CMPE344 Food Delivery Management System
     </footer>
 
 </body>

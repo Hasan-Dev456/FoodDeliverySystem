@@ -1,1727 +1,1029 @@
+/* CampusBites — Full-Control Admin Command Center (100% Live Supabase PostgreSQL) */
+(() => {
+    const $ = id => document.getElementById(id);
+    const root = document.documentElement;
 
-// ==========================================
-// 1. CONFIGURATION
-// ==========================================
+    let currentTab = 'overview';
+    let overviewData = { kpis: {}, charts: {}, lookups: {} };
+    let tableRows = [];
+    let editingState = null; // { table, id }
+    let activeOrderModalId = null;
+    let chartInstances = {};
+    let toastTimer = null;
 
-const DEMO_MODE = true;
-const API = "/api/admin/";
-const STORAGE_KEY = "campusbites_admin_v1";
-
-const $ = id => document.getElementById(id);
-const root = document.documentElement;
-
-const sections = {
-    dashboard: "Dashboard",
-    restaurants: "Restaurants",
-    menu: "Food Menu",
-    categories: "Categories",
-    orders: "Orders",
-    users: "Users",
-    roles: "Roles",
-    payments: "Payments",
-    deliveries: "Deliveries",
-    reviews: "Reviews"
-};
-
-const stats = {
-    total_users: "Total Users",
-    total_restaurants: "Restaurants",
-    total_orders: "Total Orders",
-    total_revenue: "Total Revenue",
-    total_customers: "Customers",
-    total_menu_items: "Food Items",
-    total_drivers: "Drivers",
-    pending_orders: "Pending Orders"
-};
-
-const columns = {
-    categories: ["category_id", "category_name", "description"],
-    orders: ["order_id", "customer_name", "restaurant_name",
-             "order_date", "total_amount", "order_status"],
-    users: ["user_id", "full_name", "email", "phone", "role_name"],
-    roles: ["role_id", "role_name"],
-    payments: ["payment_id", "order_id", "amount",
-               "payment_method", "payment_status"],
-    deliveries: ["delivery_id", "order_id", "driver_name",
-                 "delivery_status"],
-    reviews: ["review_id", "order_id", "rating", "review_comment"]
-};
-
-const primaryKeys = {
-    restaurants: "restaurant_id",
-    menu: "item_id",
-    categories: "category_id",
-    users: "user_id",
-    roles: "role_id",
-    orders: "order_id",
-    payments: "payment_id",
-    deliveries: "delivery_id",
-    reviews: "review_id"
-};
-
-let restaurants = [];
-let categories = [];
-let menu = [];
-let records = {};
-let charts = {};
-let activeSection = "dashboard";
-let editing = null;
-let themeChanging = false;
-
-
-// ==========================================
-// 2. TEMPORARY SAMPLE DATABASE
-// Remove this section after backend integration
-// ==========================================
-
-const sampleData = {
-
-    restaurants: [
-        {
-            restaurant_id: 1,
-            restaurant_name: "Campus Burger",
-            cuisine_type: "Fast Food",
-            address: "CIU Campus",
-            phone: "05330000001",
-            status: "Open",
-            image_url: ""
-        },
-        {
-            restaurant_id: 2,
-            restaurant_name: "Pizza House",
-            cuisine_type: "Italian",
-            address: "CIU Campus",
-            phone: "05330000002",
-            status: "Open",
-            image_url: ""
-        },
-        {
-            restaurant_id: 3,
-            restaurant_name: "Chicken Express",
-            cuisine_type: "Chicken",
-            address: "CIU Campus",
-            phone: "05330000003",
-            status: "Closed",
-            image_url: ""
-        }
-    ],
-
-    categories: [
-        { category_id: 1, category_name: "Burgers", description: "Fresh burgers" },
-        { category_id: 2, category_name: "Pizza", description: "Italian pizza" },
-        { category_id: 3, category_name: "Chicken", description: "Chicken meals" },
-        { category_id: 4, category_name: "Drinks", description: "Cold drinks" }
-    ],
-
-    menu: [
-        {
-            item_id: 1,
-            restaurant_id: 1,
-            category_id: 1,
-            item_name: "Chicken Burger",
-            description: "Chicken, lettuce and special sauce",
-            price: 150,
-            calories: 550,
-            availability: true,
-            image_url: ""
-        },
-        {
-            item_id: 2,
-            restaurant_id: 1,
-            category_id: 1,
-            item_name: "Beef Burger",
-            description: "Grilled beef with cheese",
-            price: 180,
-            calories: 680,
-            availability: true,
-            image_url: ""
-        },
-        {
-            item_id: 3,
-            restaurant_id: 2,
-            category_id: 2,
-            item_name: "Margherita Pizza",
-            description: "Mozzarella and tomato sauce",
-            price: 220,
-            calories: 780,
-            availability: true,
-            image_url: ""
-        },
-        {
-            item_id: 4,
-            restaurant_id: 3,
-            category_id: 3,
-            item_name: "Chicken Meal",
-            description: "Chicken with fries",
-            price: 250,
-            calories: 850,
-            availability: false,
-            image_url: ""
-        }
-    ],
-
-    roles: [
-        { role_id: 1, role_name: "Admin" },
-        { role_id: 2, role_name: "Customer" },
-        { role_id: 3, role_name: "Manager" },
-        { role_id: 4, role_name: "Driver" }
-    ],
-
-    users: [
-        {
-            user_id: 1,
-            full_name: "Administrator",
-            email: "admin@example.com",
-            phone: "05330000001",
-            role_id: 1
-        },
-        {
-            user_id: 2,
-            full_name: "Ahmed Ali",
-            email: "ahmed@example.com",
-            phone: "05330000002",
-            role_id: 2
-        },
-        {
-            user_id: 3,
-            full_name: "Mohammed Hassan",
-            email: "manager@example.com",
-            phone: "05330000003",
-            role_id: 3
-        },
-        {
-            user_id: 4,
-            full_name: "Omar Khaled",
-            email: "driver@example.com",
-            phone: "05330000004",
-            role_id: 4
-        }
-    ],
-
-    orders: [
-        {
-            order_id: 1,
-            customer_name: "Ahmed Ali",
-            restaurant_id: 1,
-            restaurant_name: "Campus Burger",
-            order_date: "2026-11-25",
-            total_amount: 330,
-            order_status: "Delivered"
-        },
-        {
-            order_id: 2,
-            customer_name: "Ahmed Ali",
-            restaurant_id: 2,
-            restaurant_name: "Pizza House",
-            order_date: "2026-11-26",
-            total_amount: 220,
-            order_status: "Preparing"
-        }
-    ],
-
-    payments: [
-        {
-            payment_id: 1,
-            order_id: 1,
-            amount: 330,
-            payment_method: "Cash",
-            payment_status: "Paid"
-        }
-    ],
-
-    deliveries: [
-        {
-            delivery_id: 1,
-            order_id: 1,
-            driver_name: "Omar Khaled",
-            delivery_status: "Delivered"
-        }
-    ],
-
-    reviews: [
-        {
-            review_id: 1,
-            order_id: 1,
-            rating: 5,
-            review_comment: "Excellent food"
-        }
-    ],
-
-    order_details: [
-        { order_id: 1, item_id: 1, quantity: 1 },
-        { order_id: 1, item_id: 2, quantity: 1 },
-        { order_id: 2, item_id: 3, quantity: 1 }
-    ]
-};
-
-
-// ==========================================
-// 3. LOCAL STORAGE
-// ==========================================
-
-function clone(data) {
-    return JSON.parse(JSON.stringify(data));
-}
-
-function loadDemo() {
-    try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
-    } catch (error) {
-        console.warn(error);
-    }
-
-    return clone(sampleData);
-}
-
-let database = DEMO_MODE ? loadDemo() : null;
-
-function saveDemo() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
-}
-
-async function resetDemo() {
-    if (!confirm("Reset all temporary demo data?")) return;
-
-    database = clone(sampleData);
-    saveDemo();
-
-    await showSection(activeSection);
-    message("Demo data reset successfully.");
-}
-
-
-// ==========================================
-// 4. HELPER FUNCTIONS
-// ==========================================
-
-function escapeHTML(value) {
-    const characters = {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
+    const TAB_INFO = {
+        overview: ['Executive Overview', 'Live Supabase KPIs, revenue trends, and order pipeline telemetry.'],
+        sql_lab: ['Statistical SQL Queries, Views & PL/pgSQL Lab', 'Execute and inspect live CMPE344 statistical SQL queries, PostgreSQL views, and stored procedures/functions.'],
+        restaurants: ['Restaurants Manager (public.restaurants)', 'Create, edit, toggle open/closed, override ratings, or force-delete any restaurant.'],
+        categories: ['Categories Manager (public.categories)', 'Manage food categories & emoji icons (renaming cascades automatically to menu items).'],
+        menu_items: ['Menu Items Manager (public.menu_items)', 'Full control over every dish, price, calorie count, featured badge, and availability.'],
+        orders: ['Orders Control Center (public.orders)', 'Tamper with order statuses, payments, delivery fees, discounts, total overrides, and line items.'],
+        order_items: ['Order Line Items (public.order_items)', 'Inspect and modify raw order junction records; triggers auto-sync order subtotals.'],
+        deliveries: ['Courier Deliveries (public.deliveries)', 'Assign couriers, edit pickup/delivery timestamps, or complete via sp_complete_delivery.'],
+        reviews: ['Customer Reviews (public.reviews)', 'Create, edit star ratings & comments, or remove reviews (triggers auto-update restaurant ratings).'],
+        users: ['Users & Credentials (public.users)', 'Create accounts, change roles, suspend/activate users, or reset PBKDF2 passwords.'],
+        user_groups: ['Role Groups & Permissions (public.user_groups)', 'Create custom user groups and toggle administrative, kitchen, courier, and ordering privileges.'],
+        addresses: ['Delivery Addresses (public.addresses)', 'Inspect, reassign, edit, or delete user delivery locations across campus and cities.'],
     };
 
-    return String(value ?? "—").replace(
-        /[&<>"']/g,
-        character => characters[character]
-    );
-}
-
-function currency(value) {
-    if (value == null || !Number.isFinite(Number(value))) {
-        return "—";
+    function csrfToken() {
+        return document.querySelector('[name="csrfmiddlewaretoken"]')?.value || '';
     }
 
-    return Number(value).toLocaleString("tr-TR", {
-        style: "currency",
-        currency: "TRY"
-    });
-}
-
-function message(text) {
-    $("message").textContent = text;
-    $("message").hidden = !text;
-}
-
-function sameID(a, b) {
-    return String(a) === String(b);
-}
-
-function list(data) {
-    if (Array.isArray(data)) return data;
-    if (Array.isArray(data?.data)) return data.data;
-
-    throw new Error("Invalid server response.");
-}
-
-function isAvailable(value) {
-    return ["true", "1", "yes", "available"]
-        .includes(String(value).toLowerCase());
-}
-
-function matches(row, search) {
-    return Object.values(row).some(value =>
-        String(value ?? "")
-            .toLowerCase()
-            .includes(search.toLowerCase())
-    );
-}
-
-function findRecord(rows, key, id) {
-    return rows.find(row => sameID(row[key], id));
-}
-
-function nextID(rows, key) {
-    return Math.max(0, ...rows.map(row => Number(row[key]) || 0)) + 1;
-}
-
-function imageHTML(url, name) {
-    try {
-        const parsed = new URL(url);
-
-        if (!["http:", "https:"].includes(parsed.protocol)) {
-            throw new Error("Invalid URL");
-        }
-
-        return `
-            <img class="catalog-image"
-                 src="${escapeHTML(parsed.href)}"
-                 alt="${escapeHTML(name)}"
-                 loading="lazy">
-        `;
-    } catch {
-        return `<div class="catalog-image placeholder">No image</div>`;
-    }
-}
-
-function action(name, id, label, style = "secondary") {
-    return `
-        <button class="${style}"
-                data-action="${name}"
-                data-id="${escapeHTML(id)}"
-                type="button">
-            ${label}
-        </button>
-    `;
-}
-
-
-// ==========================================
-// 5. DASHBOARD STATISTICS
-// ==========================================
-
-function demoDashboard() {
-    return {
-        total_users: database.users.length,
-        total_restaurants: database.restaurants.length,
-        total_orders: database.orders.length,
-        total_menu_items: database.menu.length,
-
-        total_revenue: database.payments
-            .filter(p => p.payment_status === "Paid")
-            .reduce((sum, p) => sum + Number(p.amount), 0),
-
-        total_customers: database.users
-            .filter(u => Number(u.role_id) === 2).length,
-
-        total_drivers: database.users
-            .filter(u => Number(u.role_id) === 4).length,
-
-        pending_orders: database.orders
-            .filter(o => !["Delivered", "Cancelled"]
-            .includes(o.order_status)).length
-    };
-}
-
-function demoAnalytics() {
-    const dates = [...new Set(
-        database.orders.map(o => o.order_date)
-    )].sort();
-
-    const statuses = [...new Set(
-        database.orders.map(o => o.order_status)
-    )];
-
-    return {
-
-        daily_orders: dates.map(date => ({
-            date,
-            total_orders: database.orders
-                .filter(o => o.order_date === date).length
-        })),
-
-        daily_revenue: dates.map(date => ({
-            date,
-            revenue: database.payments
-                .filter(p =>
-                    p.payment_status === "Paid" &&
-                    database.orders.some(o =>
-                        sameID(o.order_id, p.order_id) &&
-                        o.order_date === date
-                    )
-                )
-                .reduce((sum, p) => sum + Number(p.amount), 0)
-        })),
-
-        best_selling_food: database.menu.map(food => ({
-            item_name: food.item_name,
-            total_sold: database.order_details
-                .filter(d => sameID(d.item_id, food.item_id))
-                .reduce((sum, d) => sum + Number(d.quantity), 0)
-        })).sort((a, b) => b.total_sold - a.total_sold),
-
-        order_status: statuses.map(status => ({
-            status,
-            total: database.orders
-                .filter(o => o.order_status === status).length
-        }))
-    };
-}
-
-
-// ==========================================
-// 6. TEMPORARY CRUD OPERATIONS
-// ==========================================
-
-function demoRequest(path, method, body) {
-
-    if (path === "dashboard") return demoDashboard();
-    if (path === "analytics") return demoAnalytics();
-
-    const [table, id] = path.split("/");
-    const rows = database[table];
-    const key = primaryKeys[table];
-
-    if (!Array.isArray(rows) || !key) {
-        throw new Error("Unknown table.");
+    function esc(v) {
+        const m = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+        return String(v ?? '').replace(/[&<>"']/g, c => m[c]);
     }
 
-    // READ
-
-    if (method === "GET") {
-
-        if (table === "users") {
-            return rows.map(user => ({
-                ...user,
-                role_name: findRecord(
-                    database.roles, "role_id", user.role_id
-                )?.role_name
-            }));
-        }
-
-        if (table === "menu") {
-            return rows.map(food => ({
-                ...food,
-                restaurant_name: findRecord(
-                    database.restaurants,
-                    "restaurant_id",
-                    food.restaurant_id
-                )?.restaurant_name,
-
-                category_name: findRecord(
-                    database.categories,
-                    "category_id",
-                    food.category_id
-                )?.category_name
-            }));
-        }
-
-        return clone(rows);
+    function money(v) {
+        return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(Number(v || 0));
     }
 
-    // CREATE
-
-    if (method === "POST") {
-        const newRow = {
-            ...body,
-            [key]: nextID(rows, key)
-        };
-
-        rows.push(newRow);
-        saveDemo();
-
-        return clone(newRow);
+    function toast(msg, isError = false) {
+        const el = $('admin-toast');
+        el.textContent = msg;
+        el.style.background = isError ? 'var(--danger)' : 'var(--accent)';
+        el.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.hidden = true; }, 3000);
     }
 
-    const row = findRecord(rows, key, id);
+    async function api(url, method = 'GET', body = undefined) {
+        const headers = { Accept: 'application/json' };
+        if (method !== 'GET') headers['X-CSRFToken'] = csrfToken();
+        if (body !== undefined) headers['Content-Type'] = 'application/json';
 
-    if (!row) throw new Error("Record not found.");
-
-    // UPDATE
-
-    if (method === "PATCH") {
-        Object.assign(row, body);
-
-        if (table === "restaurants") {
-            database.orders.forEach(order => {
-                if (sameID(order.restaurant_id, id)) {
-                    order.restaurant_name = row.restaurant_name;
-                }
-            });
-        }
-
-        saveDemo();
-        return clone(row);
-    }
-
-    // DELETE
-
-    if (method === "DELETE") {
-
-        if (table === "restaurants") {
-            const hasFood = database.menu.some(
-                food => sameID(food.restaurant_id, id)
-            );
-
-            const hasOrders = database.orders.some(
-                order => sameID(order.restaurant_id, id)
-            );
-
-            if (hasFood || hasOrders) {
-                throw new Error(
-                    "Cannot delete a restaurant with food items or orders."
-                );
-            }
-        }
-
-        if (table === "menu") {
-            const hasOrders = database.order_details.some(
-                detail => sameID(detail.item_id, id)
-            );
-
-            if (hasOrders) {
-                throw new Error(
-                    "Food belongs to an existing order. Change its availability instead."
-                );
-            }
-        }
-
-        rows.splice(rows.indexOf(row), 1);
-        saveDemo();
-
-        return null;
-    }
-
-    throw new Error("Unsupported operation.");
-}
-
-
-// ==========================================
-// 7. FLASK API CONNECTION
-// Used when DEMO_MODE becomes false
-// ==========================================
-
-async function request(path, method = "GET", body) {
-
-    if (DEMO_MODE) {
-        return demoRequest(path, method, body);
-    }
-
-    const headers = {
-        Accept: "application/json"
-    };
-
-    const csrf = document.querySelector(
-        '[name="csrfmiddlewaretoken"]'
-    )?.value;
-
-    if (csrf) headers["X-CSRFToken"] = csrf;
-
-    if (body !== undefined) {
-        headers["Content-Type"] = "application/json";
-    }
-
-    const response = await fetch(API + path, {
-        method,
-        headers,
-        credentials: "same-origin",
-        body: body === undefined
-            ? undefined
-            : JSON.stringify(body)
-    });
-
-    if (response.status === 401) {
-        location.href = "/";
-        throw new Error("Please sign in.");
-    }
-
-    if (response.status === 403) {
-        throw new Error("Administrator access required.");
-    }
-
-    if (!response.ok) {
-        throw new Error(`Request failed: ${response.status}`);
-    }
-
-    return response.status === 204
-        ? null
-        : response.json();
-}
-
-
-// ==========================================
-// 8. CREATE NAVIGATION AND TABLES
-// ==========================================
-
-function createLayout() {
-
-    $("navigation").innerHTML = Object.entries(sections)
-        .map(([id, name]) => `
-            <button class="nav-link" data-section="${id}">
-                ${name}
-            </button>
-        `).join("");
-
-    $("stats").innerHTML = Object.entries(stats)
-        .map(([id, name]) => `
-            <div class="card stat-card">
-                <p>${name}</p>
-                <h2 id="${id}">—</h2>
-            </div>
-        `).join("");
-
-    $("table-sections").innerHTML = Object.entries(columns)
-        .map(([id, fields]) => `
-            <section id="${id}-section"
-                     class="admin-section" hidden>
-
-                <h1>${sections[id]}</h1>
-
-                <input type="search"
-                       id="${id}-search"
-                       placeholder="Search ${id}..."
-                       aria-label="Search ${id}">
-
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                ${fields.map(field =>
-                                    `<th>${field.replaceAll("_", " ")
-                                        .replace(/\b\w/g, c => c.toUpperCase())}</th>`
-                                ).join("")}
-
-                                ${["users", "orders"].includes(id)
-                                    ? "<th>Action</th>" : ""}
-                            </tr>
-                        </thead>
-
-                        <tbody id="${id}-rows"></tbody>
-                    </table>
-                </div>
-            </section>
-        `).join("");
-}
-
-async function showSection(id) {
-
-    activeSection = id;
-    message("");
-
-    document.querySelectorAll(".admin-section")
-        .forEach(section => {
-            section.hidden = section.id !== `${id}-section`;
+        const res = await fetch(url, {
+            method,
+            headers,
+            credentials: 'same-origin',
+            body: body !== undefined ? JSON.stringify(body) : undefined,
         });
-
-    document.querySelectorAll(".nav-link")
-        .forEach(button => {
-            button.classList.toggle(
-                "active",
-                button.dataset.section === id
-            );
-        });
-
-    try {
-        switch (id) {
-            case "dashboard":
-                await Promise.all([loadDashboard(), loadAnalytics()]);
-                break;
-
-            case "restaurants":
-                await loadRestaurants();
-                break;
-
-            case "menu":
-                await loadMenu();
-                break;
-
-            default:
-                await loadTable(id);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            const err = new Error(data.error || `Request failed (${res.status})`);
+            err.status = res.status;
+            err.canForce = Boolean(data.can_force);
+            throw err;
         }
-    } catch (error) {
-        if (activeSection === id) message(error.message);
-    }
-}
-
-async function loadDashboard() {
-    const data = await request("dashboard");
-
-    Object.keys(stats).forEach(id => {
-        $(id).textContent = id === "total_revenue"
-            ? currency(data[id])
-            : data[id] ?? "—";
-    });
-}
-
-
-// ==========================================
-// 9. RESTAURANT MANAGEMENT
-// ==========================================
-
-async function loadRestaurants() {
-    $("restaurants-grid").textContent = "Loading...";
-    restaurants = list(await request("restaurants"));
-    renderRestaurants();
-}
-
-function renderRestaurants() {
-
-    const search = $("restaurant-search").value;
-    const filtered = restaurants.filter(r => matches(r, search));
-
-    $("restaurants-grid").innerHTML = filtered.map(r => `
-        <article class="card restaurant-card">
-
-            ${imageHTML(r.image_url, r.restaurant_name)}
-
-            <h3>${escapeHTML(r.restaurant_name)}</h3>
-
-            <p>${escapeHTML(r.cuisine_type)}</p>
-            <p>Address: ${escapeHTML(r.address)}</p>
-            <p>Phone: ${escapeHTML(r.phone)}</p>
-
-            <span class="${r.status === "Open"
-                ? "available" : "unavailable"}">
-                ${escapeHTML(r.status)}
-            </span>
-
-            <div class="card-actions">
-                ${action("view-menu", r.restaurant_id, "View Menu", "primary")}
-                ${action("edit-restaurant", r.restaurant_id, "Edit")}
-                ${action("restaurant-status", r.restaurant_id, "Change Status")}
-                ${action("delete-restaurant", r.restaurant_id, "Delete", "danger")}
-            </div>
-
-        </article>
-    `).join("") || "No restaurants found.";
-}
-
-
-// ==========================================
-// 10. FOOD MENU MANAGEMENT
-// ==========================================
-
-function fillSelect(id, rows, key, label, all) {
-
-    const select = $(id);
-    const previous = select.value;
-
-    select.replaceChildren(
-        new Option(all, "all"),
-        ...rows.map(row => new Option(row[label], row[key]))
-    );
-
-    if ([...select.options].some(o => o.value === previous)) {
-        select.value = previous;
-    }
-}
-
-async function loadMenu() {
-
-    $("menu-grid").textContent = "Loading...";
-
-    [restaurants, categories, menu] = (
-        await Promise.all([
-            request("restaurants"),
-            request("categories"),
-            request("menu")
-        ])
-    ).map(list);
-
-    fillSelect(
-        "restaurant-filter",
-        restaurants,
-        "restaurant_id",
-        "restaurant_name",
-        "All Restaurants"
-    );
-
-    fillSelect(
-        "category-filter",
-        categories,
-        "category_id",
-        "category_name",
-        "All Categories"
-    );
-
-    renderMenu();
-}
-
-function renderMenu() {
-
-    const restaurant = $("restaurant-filter").value;
-    const category = $("category-filter").value;
-    const search = $("menu-search").value;
-
-    const filtered = menu.filter(food =>
-        (restaurant === "all" ||
-            sameID(food.restaurant_id, restaurant)) &&
-
-        (category === "all" ||
-            sameID(food.category_id, category)) &&
-
-        matches(food, search)
-    );
-
-    $("menu-grid").innerHTML = filtered.map(food => {
-
-        const available = isAvailable(food.availability);
-
-        return `
-            <article class="card food-card">
-
-                ${imageHTML(food.image_url, food.item_name)}
-
-                <span class="food-category">
-                    ${escapeHTML(food.category_name)}
-                </span>
-
-                <h3>${escapeHTML(food.item_name)}</h3>
-
-                <p>${escapeHTML(food.restaurant_name)}</p>
-                <p>${escapeHTML(food.description)}</p>
-                <p>Calories: ${escapeHTML(food.calories)} kcal</p>
-
-                <div class="food-price">
-                    ${currency(food.price)}
-                </div>
-
-                <span class="${available ? "available" : "unavailable"}">
-                    ${available ? "Available" : "Unavailable"}
-                </span>
-
-                <div class="card-actions">
-                    ${action("edit-food", food.item_id, "Edit")}
-                    ${action("food-status", food.item_id, "Availability")}
-                    ${action("delete-food", food.item_id, "Delete", "danger")}
-                </div>
-
-            </article>
-        `;
-
-    }).join("") || "No food items found.";
-}
-
-
-// ==========================================
-// 11. ADD AND EDIT FORMS
-// ==========================================
-
-function field(label, name, value = "", type = "text",
-               required = true, attributes = "") {
-
-    return `
-        <label>
-            ${label}
-            <input name="${name}"
-                   type="${type}"
-                   value="${escapeHTML(value)}"
-                   ${required ? "required" : ""}
-                   ${attributes}>
-        </label>
-    `;
-}
-
-function choiceField(label, name, choices, selected) {
-
-    return `
-        <label>
-            ${label}
-            <select name="${name}" required>
-                ${Object.entries(choices).map(([value, text]) => `
-                    <option value="${escapeHTML(value)}"
-                        ${sameID(value, selected) ? "selected" : ""}>
-                        ${escapeHTML(text)}
-                    </option>
-                `).join("")}
-            </select>
-        </label>
-    `;
-}
-
-function selectField(label, name, rows, key, display, selected) {
-
-    const choices = Object.fromEntries(
-        rows.map(row => [row[key], row[display]])
-    );
-
-    return choiceField(label, name, choices, selected);
-}
-
-function openEditor(title, fields) {
-    $("editor-title").textContent = title;
-    $("editor-fields").innerHTML = fields;
-    $("editor-error").textContent = "";
-    $("catalog-editor").showModal();
-}
-
-function openRestaurantEditor(restaurant = null) {
-
-    const r = restaurant ?? {};
-
-    editing = {
-        table: "restaurants",
-        id: r.restaurant_id ?? null
-    };
-
-    openEditor(
-        restaurant ? "Edit Restaurant" : "Add Restaurant",
-        `
-            ${field("Restaurant Name", "restaurant_name", r.restaurant_name)}
-            ${field("Cuisine Type", "cuisine_type", r.cuisine_type)}
-            ${field("Address", "address", r.address)}
-            ${field("Phone", "phone", r.phone, "tel")}
-            ${field("Image URL", "image_url", r.image_url, "url", false)}
-
-            ${choiceField("Status", "status", {
-                Open: "Open",
-                Closed: "Closed"
-            }, r.status ?? "Open")}
-        `
-    );
-}
-
-async function openFoodEditor(food = null) {
-
-    [restaurants, categories] = (
-        await Promise.all([
-            request("restaurants"),
-            request("categories")
-        ])
-    ).map(list);
-
-    if (!restaurants.length || !categories.length) {
-        throw new Error("A restaurant and category must exist first.");
+        return data;
     }
 
-    const f = food ?? {};
-
-    editing = {
-        table: "menu",
-        id: f.item_id ?? null
-    };
-
-    openEditor(
-        food ? "Edit Food Item" : "Add Food Item",
-        `
-            ${field("Food Name", "item_name", f.item_name)}
-
-            ${selectField(
-                "Restaurant", "restaurant_id",
-                restaurants, "restaurant_id",
-                "restaurant_name", f.restaurant_id
-            )}
-
-            ${selectField(
-                "Category", "category_id",
-                categories, "category_id",
-                "category_name", f.category_id
-            )}
-
-            <label>
-                Description
-                <textarea name="description" rows="3">${escapeHTML(f.description ?? "")}</textarea>
-            </label>
-
-            ${field(
-                "Price (TRY)", "price", f.price,
-                "number", true, 'min="0" step="0.01"'
-            )}
-
-            ${field(
-                "Calories (kcal)", "calories", f.calories,
-                "number", true, 'min="0" step="1"'
-            )}
-
-            ${field("Image URL", "image_url", f.image_url, "url", false)}
-
-            ${choiceField(
-                "Availability",
-                "availability",
-                { true: "Available", false: "Unavailable" },
-                !food || isAvailable(f.availability)
-            )}
-        `
-    );
-}
-
-
-// ==========================================
-// 12. SAVE FORM CHANGES
-// ==========================================
-
-async function saveEditor(event) {
-
-    event.preventDefault();
-
-    if (!editing) return;
-
-    const data = Object.fromEntries(new FormData(event.target));
-    const button = $("save-editor");
-
-    button.disabled = true;
-    $("editor-error").textContent = "";
-
-    try {
-
-        const name = data.item_name ?? data.restaurant_name;
-
-        if (!name?.trim()) {
-            throw new Error("Please enter a valid name.");
-        }
-
-        if (data.image_url) {
-            const url = new URL(data.image_url);
-
-            if (!["http:", "https:"].includes(url.protocol)) {
-                throw new Error("Invalid image URL.");
-            }
-        }
-
-        if (editing.table === "menu") {
-
-            data.item_name = data.item_name.trim();
-            data.price = Number(data.price);
-            data.calories = Number(data.calories);
-            data.restaurant_id = Number(data.restaurant_id);
-            data.category_id = Number(data.category_id);
-            data.availability = data.availability === "true";
-
-            if (!Number.isFinite(data.price) ||
-                data.price < 0 ||
-                !Number.isInteger(data.calories) ||
-                data.calories < 0) {
-                throw new Error("Invalid price or calories.");
-            }
-
-        } else {
-            data.restaurant_name = data.restaurant_name.trim();
-        }
-
-        const isNew = editing.id === null;
-
-        const path = isNew
-            ? editing.table
-            : `${editing.table}/${encodeURIComponent(editing.id)}`;
-
-        await request(path, isNew ? "POST" : "PATCH", data);
-
-        $("catalog-editor").close();
-
-        await showSection(activeSection);
-
-        message("Record saved successfully.");
-
-    } catch (error) {
-
-        $("editor-error").textContent = error.message;
-
-    } finally {
-
-        button.disabled = false;
-
-    }
-}
-
-
-// ==========================================
-// 13. DATABASE TABLES
-// ==========================================
-
-async function loadTable(id) {
-
-    records[id] = list(await request(id));
-
-    if (id === "users") {
-        records.roles = list(await request("roles"));
-    }
-
-    renderTable(id);
-}
-
-function renderTable(id) {
-
-    const fields = columns[id];
-    const search = $(`${id}-search`).value;
-    const hasActions = ["users", "orders"].includes(id);
-
-    const rows = (records[id] ?? [])
-        .filter(row => matches(row, search));
-
-    $(`${id}-rows`).innerHTML = rows.map(row => {
-
-        let cells = fields.map(field => {
-
-            const value = ["amount", "total_amount"].includes(field)
-                ? currency(row[field])
-                : row[field];
-
-            return `<td>${escapeHTML(value)}</td>`;
-
-        }).join("");
-
-        if (id === "orders") {
-            cells += `
-                <td>
-                    ${action("order-status", row.order_id, "Update")}
-                </td>
-            `;
-        }
-
-        if (id === "users") {
-            cells += `
-                <td>
-                    <select data-user="${escapeHTML(row.user_id)}"
-                            aria-label="Change user role">
-
-                        ${records.roles.map(role => `
-                            <option value="${escapeHTML(role.role_id)}"
-                                ${sameID(role.role_id, row.role_id)
-                                    ? "selected" : ""}>
-                                ${escapeHTML(role.role_name)}
-                            </option>
-                        `).join("")}
-
-                    </select>
-                </td>
-            `;
-        }
-
-        return `<tr>${cells}</tr>`;
-
-    }).join("") || `
-        <tr>
-            <td colspan="${fields.length + Number(hasActions)}">
-                No records found.
-            </td>
-        </tr>
-    `;
-}
-
-
-// ==========================================
-// 14. DASHBOARD CHARTS
-// ==========================================
-
-function chartColors() {
-
-    const style = getComputedStyle(root);
-
-    return {
-        text: style.getPropertyValue("--text").trim(),
-        border: style.getPropertyValue("--border").trim(),
-        accent: style.getPropertyValue("--accent").trim()
-    };
-}
-
-function createChart(id, type, rows, labelKey, valueKey, title) {
-
-    charts[id]?.destroy();
-
-    const colors = chartColors();
-    const circular = type === "doughnut";
-
-    charts[id] = new Chart($(id), {
-
-        type,
-
-        data: {
-            labels: rows.map(row => row[labelKey]),
-
-            datasets: [{
-                label: title,
-                data: rows.map(row => Number(row[valueKey])),
-
-                backgroundColor: circular
-                    ? ["#800020", "#b34d6b", "#e18aa5",
-                       "#e5b7c6", "#542031"]
-                    : type === "line"
-                        ? colors.accent + "26"
-                        : colors.accent,
-
-                borderColor: colors.accent,
-                borderWidth: 2,
-                tension: 0.3,
-                fill: type === "line"
-            }]
-        },
-
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: false,
-
-            plugins: {
-                legend: {
-                    display: circular,
-                    labels: { color: colors.text }
-                }
-            },
-
-            scales: circular ? {} : {
-                x: {
-                    ticks: { color: colors.text },
-                    grid: { color: colors.border }
-                },
-
-                y: {
-                    beginAtZero: true,
-                    ticks: { color: colors.text },
-                    grid: { color: colors.border }
-                }
-            }
-        }
-    });
-}
-
-async function loadAnalytics() {
-
-    $("chart-message").textContent = "Loading charts...";
-
-    try {
-
-        if (typeof Chart === "undefined") {
-            throw new Error("Chart library could not load.");
-        }
-
-        const data = await request("analytics");
-
-        if (activeSection !== "dashboard") return;
-
-        const definitions = [
-            ["orders-chart", "line", "daily_orders",
-                "date", "total_orders", "Daily Orders"],
-
-            ["revenue-chart", "line", "daily_revenue",
-                "date", "revenue", "Daily Revenue"],
-
-            ["food-chart", "bar", "best_selling_food",
-                "item_name", "total_sold", "Food Items Sold"],
-
-            ["status-chart", "doughnut", "order_status",
-                "status", "total", "Order Status"]
+    // =========================================================================
+    // 1. OVERVIEW & CHARTS
+    // =========================================================================
+
+    async function loadOverview() {
+        overviewData = await api('/api/admin/overview/');
+        const k = overviewData.kpis;
+
+        $('cnt-restaurants').textContent = k.total_restaurants;
+        $('cnt-categories').textContent = k.total_categories;
+        $('cnt-menu_items').textContent = k.total_menu_items;
+        $('cnt-orders').textContent = k.total_orders;
+        $('cnt-reviews').textContent = k.total_reviews;
+        $('cnt-users').textContent = k.total_users;
+
+        const cards = [
+            ['Gross Order Revenue', money(k.gross_revenue), `Paid collected: ${money(k.paid_revenue)}`],
+            ['Total Orders', k.total_orders, `${k.delivered_orders} delivered · ${k.cancelled_orders} cancelled`],
+            ['Active Pipeline', k.active_orders, `Avg ticket: ${money(k.avg_ticket)}`],
+            ['Restaurants', `${k.active_restaurants} / ${k.total_restaurants}`, 'Open / Total registered'],
+            ['Menu Catalog', `${k.available_menu_items} / ${k.total_menu_items}`, `Across ${k.total_categories} categories`],
+            ['Registered Users', k.total_users, `${k.total_customers} customers · ${k.total_owners} owners`],
+            ['Courier Fleet', k.total_couriers, 'Active delivery couriers'],
+            ['Platform Rating', `★ ${Number(k.avg_platform_rating).toFixed(2)}`, `From ${k.total_reviews} verified reviews`],
         ];
 
-        definitions.forEach(([id, type, key, label, value, title]) => {
-            createChart(id, type, data[key], label, value, title);
-        });
+        $('kpi-grid').innerHTML = cards
+            .map(
+                ([label, val, sub]) => `
+            <div class="kpi-card">
+                <div class="kpi-label">${esc(label)}</div>
+                <div class="kpi-value">${esc(val)}</div>
+                <div class="kpi-sub">${esc(sub)}</div>
+            </div>`
+            )
+            .join('');
 
-        $("chart-message").textContent = "";
-
-    } catch (error) {
-
-        $("chart-message").textContent = error.message;
-
-    }
-}
-
-function updateChartTheme() {
-
-    const colors = chartColors();
-
-    Object.values(charts).forEach(chart => {
-
-        chart.options.plugins.legend.labels.color = colors.text;
-
-        if (chart.config.type !== "doughnut") {
-
-            ["x", "y"].forEach(axis => {
-                chart.options.scales[axis].ticks.color = colors.text;
-                chart.options.scales[axis].grid.color = colors.border;
-            });
-
-            chart.data.datasets[0].borderColor = colors.accent;
-
-            chart.data.datasets[0].backgroundColor =
-                chart.config.type === "line"
-                    ? colors.accent + "26"
-                    : colors.accent;
-        }
-
-        chart.update("none");
-    });
-}
-
-
-// ==========================================
-// 15. DARK AND LIGHT MODE
-// ==========================================
-
-function applyTheme(theme) {
-
-    root.dataset.theme = theme;
-
-    $("theme-toggle").setAttribute(
-        "aria-pressed",
-        String(theme === "dark")
-    );
-
-    try {
-        localStorage.setItem("theme", theme);
-    } catch {}
-
-    updateChartTheme();
-}
-
-async function changeTheme() {
-
-    if (themeChanging) return;
-
-    const next = root.dataset.theme === "dark"
-        ? "light" : "dark";
-
-    if (!document.startViewTransition ||
-        matchMedia("(prefers-reduced-motion: reduce)").matches) {
-
-        applyTheme(next);
-        return;
+        renderCharts();
     }
 
-    const rect = $("theme-toggle").getBoundingClientRect();
+    function renderCharts() {
+        if (typeof Chart === 'undefined') return;
+        const styles = getComputedStyle(root);
+        const textColor = styles.getPropertyValue('--text').trim();
+        const borderColor = styles.getPropertyValue('--border').trim();
+        const accent = styles.getPropertyValue('--accent').trim();
 
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
+        const trend = overviewData.charts.daily_trend || [];
+        const dishes = overviewData.charts.top_dishes || [];
+        const statuses = overviewData.charts.status_breakdown || [];
 
-    const radius = Math.hypot(
-        Math.max(x, innerWidth - x),
-        Math.max(y, innerHeight - y)
-    ) + 2;
+        const draw = (canvasId, cfg) => {
+            chartInstances[canvasId]?.destroy();
+            chartInstances[canvasId] = new Chart($(canvasId), cfg);
+        };
 
-    themeChanging = true;
+        const baseScales = {
+            x: { ticks: { color: textColor }, grid: { color: borderColor } },
+            y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: borderColor } },
+        };
 
-    try {
-
-        const transition = document.startViewTransition(() => {
-            applyTheme(next);
-        });
-
-        await transition.ready;
-
-        root.animate(
-            {
-                clipPath: [
-                    `circle(0px at ${x}px ${y}px)`,
-                    `circle(${radius}px at ${x}px ${y}px)`
-                ]
+        draw('chart-revenue', {
+            type: 'line',
+            data: {
+                labels: trend.map(d => d.date),
+                datasets: [{
+                    label: 'Revenue (TRY)',
+                    data: trend.map(d => d.revenue),
+                    borderColor: accent,
+                    backgroundColor: 'rgba(249, 115, 22, 0.18)',
+                    fill: true,
+                    tension: 0.3,
+                }],
             },
-            {
-                duration: 650,
-                easing: "cubic-bezier(0.4,0,0.2,1)",
-                fill: "forwards",
-                pseudoElement: "::view-transition-new(root)"
-            }
-        );
-
-        await transition.finished;
-
-    } catch {
-
-        applyTheme(next);
-
-    } finally {
-
-        themeChanging = false;
-
-    }
-}
-
-
-// ==========================================
-// 16. ADMIN BUTTON ACTIONS
-// ==========================================
-
-async function handleAction(button) {
-
-    const name = button.dataset.action;
-    const id = button.dataset.id;
-    const key = encodeURIComponent(id);
-
-    const restaurant = findRecord(
-        restaurants, "restaurant_id", id
-    );
-
-    const food = findRecord(
-        menu, "item_id", id
-    );
-
-    button.disabled = true;
-
-    try {
-
-        switch (name) {
-
-            case "view-menu":
-
-                await showSection("menu");
-
-                $("restaurant-filter").value = id;
-                $("category-filter").value = "all";
-                $("menu-search").value = "";
-
-                renderMenu();
-                return;
-
-
-            case "edit-restaurant":
-
-                if (restaurant) openRestaurantEditor(restaurant);
-                return;
-
-
-            case "restaurant-status":
-
-                if (!restaurant) return;
-
-                await request(`restaurants/${key}`, "PATCH", {
-                    status: restaurant.status === "Open"
-                        ? "Closed" : "Open"
-                });
-
-                break;
-
-
-            case "delete-restaurant":
-
-                if (!confirm("Delete this restaurant?")) return;
-
-                await request(`restaurants/${key}`, "DELETE");
-                break;
-
-
-            case "edit-food":
-
-                if (food) await openFoodEditor(food);
-                return;
-
-
-            case "food-status":
-
-                if (!food) return;
-
-                await request(`menu/${key}`, "PATCH", {
-                    availability: !isAvailable(food.availability)
-                });
-
-                break;
-
-
-            case "delete-food":
-
-                if (!confirm("Delete this food item?")) return;
-
-                await request(`menu/${key}`, "DELETE");
-                break;
-
-
-            case "order-status":
-
-                const order = findRecord(
-                    records.orders ?? [], "order_id", id
-                );
-
-                if (!order) return;
-
-                const validStatuses = [
-                    "Pending",
-                    "Preparing",
-                    "Ready",
-                    "Out for Delivery",
-                    "Delivered",
-                    "Cancelled"
-                ];
-
-                const status = prompt(
-                    "Enter new status:\n" + validStatuses.join(", "),
-                    order.order_status
-                );
-
-                if (status === null) return;
-
-                if (!validStatuses.includes(status.trim())) {
-                    throw new Error("Invalid order status.");
-                }
-
-                await request(`orders/${key}`, "PATCH", {
-                    order_status: status.trim()
-                });
-
-                break;
-
-            default:
-                return;
-        }
-
-        await showSection(activeSection);
-        message("Record updated successfully.");
-
-    } catch (error) {
-
-        message(error.message);
-
-    } finally {
-
-        button.disabled = false;
-
-    }
-}
-
-
-// ==========================================
-// 17. USER ROLE MANAGEMENT
-// ==========================================
-
-async function changeUserRole(select) {
-
-    if (!confirm("Change this user's role?")) {
-        renderTable("users");
-        return;
-    }
-
-    select.disabled = true;
-
-    try {
-
-        const id = encodeURIComponent(select.dataset.user);
-
-        await request(`users/${id}/role`, "PATCH", {
-            role_id: Number(select.value)
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: baseScales },
         });
 
-        await loadTable("users");
+        draw('chart-orders', {
+            type: 'bar',
+            data: {
+                labels: trend.map(d => d.date),
+                datasets: [{
+                    label: 'Orders',
+                    data: trend.map(d => d.orders),
+                    backgroundColor: '#38bdf8',
+                    borderRadius: 6,
+                }],
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: baseScales },
+        });
 
-        message("User role updated successfully.");
+        draw('chart-dishes', {
+            type: 'bar',
+            data: {
+                labels: dishes.map(d => d.title.length > 20 ? d.title.slice(0, 18) + '…' : d.title),
+                datasets: [{
+                    label: 'Units Sold',
+                    data: dishes.map(d => d.units),
+                    backgroundColor: accent,
+                    borderRadius: 6,
+                }],
+            },
+            options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: baseScales },
+        });
 
-    } catch (error) {
-
-        message(error.message);
-        renderTable("users");
-
-    } finally {
-
-        select.disabled = false;
-
+        draw('chart-status', {
+            type: 'doughnut',
+            data: {
+                labels: statuses.map(s => s.status),
+                datasets: [{
+                    data: statuses.map(s => s.count),
+                    backgroundColor: ['#22c55e', '#f97316', '#38bdf8', '#eab308', '#ef4444'],
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'right', labels: { color: textColor } } },
+            },
+        });
     }
-}
 
+    // =========================================================================
+    // 2. NAVIGATION & UNIVERSAL TABLE RENDERER
+    // =========================================================================
 
-// ==========================================
-// 18. EVENT LISTENERS
-// ==========================================
+    async function switchTab(tab) {
+        currentTab = tab;
+        $('sidebar').classList.remove('open');
 
-function initializeEvents() {
+        document.querySelectorAll('.side-link').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
 
-    document.addEventListener("click", async event => {
+        const [title, sub] = TAB_INFO[tab] || [tab, ''];
+        $('page-title').textContent = title;
+        $('page-subtitle').textContent = sub;
 
-        const button = event.target.closest("button");
+        $('view-overview').hidden = tab !== 'overview';
+        $('view-sql_lab').hidden = tab !== 'sql_lab';
+        $('view-table').hidden = tab === 'overview' || tab === 'sql_lab';
 
-        if (!button || button.disabled) return;
-
-        if (button.dataset.section) {
-            await showSection(button.dataset.section);
-        }
-
-        else if (button.dataset.action) {
-            await handleAction(button);
-        }
-    });
-
-    document.addEventListener("change", event => {
-
-        if (event.target.matches("select[data-user]")) {
-            changeUserRole(event.target);
-        }
-    });
-
-    // Search and filters
-
-    $("restaurant-search").addEventListener(
-        "input", renderRestaurants
-    );
-
-    $("menu-search").addEventListener(
-        "input", renderMenu
-    );
-
-    $("restaurant-filter").addEventListener(
-        "change", renderMenu
-    );
-
-    $("category-filter").addEventListener(
-        "change", renderMenu
-    );
-
-    Object.keys(columns).forEach(id => {
-
-        $(`${id}-search`).addEventListener(
-            "input", () => renderTable(id)
-        );
-    });
-
-    // Add and edit forms
-
-    $("add-restaurant").addEventListener("click", () => {
-        openRestaurantEditor();
-    });
-
-    $("add-food").addEventListener("click", async () => {
         try {
-            await openFoodEditor();
-        } catch (error) {
-            message(error.message);
+            if (tab === 'overview') {
+                await loadOverview();
+            } else if (tab === 'sql_lab') {
+                if (!overviewData.lookups?.users) await loadOverview();
+                await loadSqlLab();
+            } else {
+                if (!overviewData.lookups?.users) await loadOverview();
+                configureTableFilters(tab);
+                await loadTableData(tab);
+            }
+        } catch (err) {
+            toast(err.message, true);
+        }
+    }
+
+    function configureTableFilters(tab) {
+        $('table-search').value = '';
+        const f1 = $('table-filter-1');
+        const f2 = $('table-filter-2');
+        f1.hidden = true;
+        f2.hidden = true;
+        f1.innerHTML = '';
+        f2.innerHTML = '';
+
+        const L = overviewData.lookups;
+
+        if (tab === 'users') {
+            f1.hidden = false;
+            f1.innerHTML = `<option value="">All Roles</option>` + L.user_groups.map(g => `<option value="${esc(g.code)}">${esc(g.name)} (${esc(g.code)})</option>`).join('');
+        } else if (tab === 'menu_items') {
+            f1.hidden = false;
+            f1.innerHTML = `<option value="">All Restaurants</option>` + L.restaurants.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+            f2.hidden = false;
+            f2.innerHTML = `<option value="">All Categories</option>` + L.categories.map(c => `<option value="${esc(c.name)}">${esc(c.icon)} ${esc(c.name)}</option>`).join('');
+        } else if (tab === 'orders') {
+            f1.hidden = false;
+            f1.innerHTML = `<option value="">All Statuses</option>` + ['pending', 'preparing', 'on_the_way', 'delivered', 'cancelled'].map(s => `<option value="${s}">${s}</option>`).join('');
+            f2.hidden = false;
+            f2.innerHTML = `<option value="">All Restaurants</option>` + L.restaurants.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+        } else if (tab === 'deliveries') {
+            f1.hidden = false;
+            f1.innerHTML = `<option value="">All Delivery Statuses</option>` + ['assigned', 'picked_up', 'in_transit', 'delivered', 'failed'].map(s => `<option value="${s}">${s}</option>`).join('');
+        } else if (tab === 'reviews') {
+            f1.hidden = false;
+            f1.innerHTML = `<option value="">All Restaurants</option>` + L.restaurants.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+        }
+    }
+
+    async function loadTableData(tab) {
+        const res = await api(`/api/admin/tables/${tab}/`);
+        tableRows = res.rows || [];
+        renderTableRows();
+    }
+
+    function getFilteredRows() {
+        const q = $('table-search').value.trim().toLowerCase();
+        const v1 = $('table-filter-1').value;
+        const v2 = $('table-filter-2').value;
+
+        return tableRows.filter(row => {
+            if (q && !Object.values(row).some(val => String(val ?? '').toLowerCase().includes(q))) {
+                return false;
+            }
+            if (currentTab === 'users' && v1 && row.role !== v1) return false;
+            if (currentTab === 'menu_items') {
+                if (v1 && String(row.restaurant_id) !== v1) return false;
+                if (v2 && row.category !== v2) return false;
+            }
+            if (currentTab === 'orders') {
+                if (v1 && row.status !== v1) return false;
+                if (v2 && String(row.restaurant_id) !== v2) return false;
+            }
+            if (currentTab === 'deliveries' && v1 && row.status !== v1) return false;
+            if (currentTab === 'reviews' && v1 && String(row.restaurant_id) !== v1) return false;
+            return true;
+        });
+    }
+
+    function renderTableRows() {
+        const rows = getFilteredRows();
+        $('record-counter').textContent = `${rows.length} of ${tableRows.length} records`;
+        const L = overviewData.lookups;
+
+        const headersMap = {
+            users: ['ID', 'User', 'Email & Phone', 'Role (Inline)', 'Status', 'Last Login', 'Actions'],
+            user_groups: ['ID', 'Code', 'Group Name & Desc', 'Admin', 'Kitchen', 'Courier', 'Order', 'Members', 'Actions'],
+            restaurants: ['ID', 'Restaurant', 'Owner', 'Delivery & Min', 'Rating', 'Catalog', 'Status', 'Actions'],
+            categories: ['ID', 'Icon & Name', 'Description', 'Sort Order', 'Dishes', 'Status', 'Actions'],
+            menu_items: ['ID', 'Dish', 'Restaurant', 'Category', 'Price', 'Kcal / Prep', 'Featured', 'Available', 'Actions'],
+            addresses: ['ID', 'User', 'Label', 'Street Address & City', 'Postal', 'Default', 'Actions'],
+            orders: ['ID', 'Customer & Restaurant', 'Breakdown', 'Total Payable', 'Order Status', 'Payment', 'Actions'],
+            order_items: ['ID', 'Order #', 'Customer & Restaurant', 'Dish', 'Qty', 'Unit Price', 'Subtotal', 'Actions'],
+            deliveries: ['ID', 'Order & Route', 'Assigned Courier', 'Status', 'ETA / Timestamps', 'Notes', 'Actions'],
+            reviews: ['ID', 'Order #', 'Customer', 'Restaurant', 'Rating (Inline)', 'Comment', 'Date', 'Actions'],
+        };
+
+        const cols = headersMap[currentTab] || ['ID', 'Details', 'Actions'];
+        $('table-head').innerHTML = `<tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>`;
+
+        if (!rows.length) {
+            $('table-body').innerHTML = `<tr><td colspan="${cols.length}" style="text-align:center;padding:34px;color:var(--muted);">No matching records found.</td></tr>`;
+            return;
+        }
+
+        $('table-body').innerHTML = rows.map(r => renderSingleRow(currentTab, r, L)).join('');
+    }
+
+    function actionButtons(id, extra = '') {
+        return `<div class="row-actions">
+            ${extra}
+            <button type="button" class="btn-secondary btn-sm" data-edit-id="${id}">Edit</button>
+            <button type="button" class="btn-danger-outline btn-sm" data-del-id="${id}">Delete</button>
+        </div>`;
+    }
+
+    function toggleBtn(id, field, val, onText = 'Active', offText = 'Inactive') {
+        return `<button type="button" class="toggle-chip ${val ? 'on' : 'off'}" data-inline-toggle="${id}" data-field="${field}" data-val="${val}">
+            ${val ? '● ' + onText : '○ ' + offText}
+        </button>`;
+    }
+
+    function renderSingleRow(tab, r, L) {
+        if (tab === 'users') {
+            const roleOpts = L.user_groups
+                .map(g => `<option value="${esc(g.code)}" ${g.code === r.role ? 'selected' : ''}>${esc(g.code)}</option>`)
+                .join('');
+            return `<tr>
+                <td>#${r.id}</td>
+                <td><span class="cell-main">${esc(r.full_name)}</span><span class="cell-sub">@${esc(r.username)}</span></td>
+                <td><span>${esc(r.email)}</span><span class="cell-sub">${esc(r.phone || '—')}</span></td>
+                <td><select class="inline-select" data-inline-select="${r.id}" data-field="role">${roleOpts}</select></td>
+                <td>${toggleBtn(r.id, 'is_active', r.is_active, 'Active', 'Suspended')}</td>
+                <td><span class="cell-sub">${esc(r.last_login)}</span></td>
+                <td>${actionButtons(r.id)}</td>
+            </tr>`;
+        }
+
+        if (tab === 'user_groups') {
+            return `<tr>
+                <td>#${r.id}</td>
+                <td><code>${esc(r.code)}</code></td>
+                <td><span class="cell-main">${esc(r.name)}</span><span class="cell-sub">${esc(r.description)}</span></td>
+                <td>${toggleBtn(r.id, 'can_access_admin', r.can_access_admin, 'Yes', 'No')}</td>
+                <td>${toggleBtn(r.id, 'can_manage_restaurants', r.can_manage_restaurants, 'Yes', 'No')}</td>
+                <td>${toggleBtn(r.id, 'can_deliver', r.can_deliver, 'Yes', 'No')}</td>
+                <td>${toggleBtn(r.id, 'can_order', r.can_order, 'Yes', 'No')}</td>
+                <td>${r.member_count} users</td>
+                <td>${actionButtons(r.id)}</td>
+            </tr>`;
+        }
+
+        if (tab === 'restaurants') {
+            const jumpBtn = `<button type="button" class="btn-secondary btn-sm" data-jump-menu="${r.id}">Menu (${r.dish_count})</button>`;
+            return `<tr>
+                <td>#${r.id}</td>
+                <td><span class="cell-main">${esc(r.name)}</span><span class="cell-sub">${esc(r.cuisine_type)} · ${esc(r.address)}</span></td>
+                <td>${esc(r.owner_name)} <small class="cell-sub">Owner #${r.owner_id}</small></td>
+                <td>Fee: ${money(r.delivery_fee)}<span class="cell-sub">Min: ${money(r.min_order_amount)} · ~${r.delivery_eta_mins}m</span></td>
+                <td><strong>★ ${Number(r.rating).toFixed(2)}</strong></td>
+                <td>${r.dish_count} dishes<span class="cell-sub">${r.order_count} orders</span></td>
+                <td>${toggleBtn(r.id, 'is_active', r.is_active, 'Open', 'Closed')}</td>
+                <td>${actionButtons(r.id, jumpBtn)}</td>
+            </tr>`;
+        }
+
+        if (tab === 'categories') {
+            return `<tr>
+                <td>#${r.id}</td>
+                <td><span class="cell-main">${esc(r.icon)} ${esc(r.name)}</span></td>
+                <td><span class="cell-sub">${esc(r.description)}</span></td>
+                <td>#${r.sort_order}</td>
+                <td>${r.dish_count} items</td>
+                <td>${toggleBtn(r.id, 'is_active', r.is_active, 'Active', 'Hidden')}</td>
+                <td>${actionButtons(r.id)}</td>
+            </tr>`;
+        }
+
+        if (tab === 'menu_items') {
+            return `<tr>
+                <td>#${r.id}</td>
+                <td><span class="cell-main">${esc(r.title)}</span><span class="cell-sub">${esc(r.description)}</span></td>
+                <td>${esc(r.restaurant_name)}</td>
+                <td>${esc(r.category)}</td>
+                <td><strong>${money(r.price)}</strong></td>
+                <td>${r.calories} kcal<span class="cell-sub">${r.prep_time_mins}m prep</span></td>
+                <td>${toggleBtn(r.id, 'is_featured', r.is_featured, 'Featured', 'Standard')}</td>
+                <td>${toggleBtn(r.id, 'is_available', r.is_available, 'Available', 'Sold Out')}</td>
+                <td>${actionButtons(r.id)}</td>
+            </tr>`;
+        }
+
+        if (tab === 'addresses') {
+            return `<tr>
+                <td>#${r.id}</td>
+                <td><span class="cell-main">${esc(r.user_name)}</span><span class="cell-sub">User #${r.user_id}</span></td>
+                <td><strong>${esc(r.title)}</strong></td>
+                <td>${esc(r.street_address)}<span class="cell-sub">${esc(r.city)}</span></td>
+                <td>${esc(r.postal_code || '—')}</td>
+                <td>${toggleBtn(r.id, 'is_default', r.is_default, 'Default', 'Set Default')}</td>
+                <td>${actionButtons(r.id)}</td>
+            </tr>`;
+        }
+
+        if (tab === 'orders') {
+            const stOpts = ['pending', 'preparing', 'on_the_way', 'delivered', 'cancelled']
+                .map(s => `<option value="${s}" ${s === r.status ? 'selected' : ''}>${s}</option>`).join('');
+            const payOpts = ['pending', 'paid', 'refunded']
+                .map(s => `<option value="${s}" ${s === r.payment_status ? 'selected' : ''}>${s}</option>`).join('');
+            const itemsBtn = `<button type="button" class="btn-primary btn-sm" data-manage-items="${r.id}">🧾 Items (${r.line_count})</button>`;
+            return `<tr>
+                <td>#${r.id}<span class="cell-sub">${esc(r.created_at)}</span></td>
+                <td><span class="cell-main">${esc(r.customer_name)}</span><span class="cell-sub">@ ${esc(r.restaurant_name)}</span></td>
+                <td>Sub: ${money(r.subtotal_amount)}<span class="cell-sub">Fee: ${money(r.delivery_fee)} · Disc: −${money(r.discount_amount)}</span></td>
+                <td><strong style="color:var(--accent);font-size:15px;">${money(r.total_amount)}</strong></td>
+                <td><select class="inline-select" data-inline-select="${r.id}" data-field="status">${stOpts}</select></td>
+                <td>
+                    <select class="inline-select" data-inline-select="${r.id}" data-field="payment_status">${payOpts}</select>
+                    <span class="cell-sub">${esc(r.payment_method)}</span>
+                </td>
+                <td>${actionButtons(r.id, itemsBtn)}</td>
+            </tr>`;
+        }
+
+        if (tab === 'order_items') {
+            return `<tr>
+                <td>#${r.id}</td>
+                <td><strong>Order #${r.order_id}</strong></td>
+                <td>${esc(r.customer_name)}<span class="cell-sub">${esc(r.restaurant_name)}</span></td>
+                <td><span class="cell-main">${esc(r.dish_title)}</span></td>
+                <td><strong>${r.quantity}×</strong></td>
+                <td>${money(r.unit_price)}</td>
+                <td><strong>${money(r.subtotal)}</strong></td>
+                <td>${actionButtons(r.id)}</td>
+            </tr>`;
+        }
+
+        if (tab === 'deliveries') {
+            const couriers = L.users.filter(u => u.role === 'courier' || u.role === 'admin');
+            const cOpts = `<option value="">— Unassigned —</option>` + couriers
+                .map(c => `<option value="${c.id}" ${c.id === r.courier_id ? 'selected' : ''}>${esc(c.full_name)}</option>`).join('');
+            const dOpts = ['assigned', 'picked_up', 'in_transit', 'delivered', 'failed']
+                .map(s => `<option value="${s}" ${s === r.status ? 'selected' : ''}>${s}</option>`).join('');
+            const compBtn = r.status !== 'delivered'
+                ? `<button type="button" class="btn-primary btn-sm" data-complete-deliv="${r.order_id}" data-courier="${r.courier_id || ''}">✓ Complete</button>`
+                : '';
+            return `<tr>
+                <td>#${r.id}</td>
+                <td><span class="cell-main">Order #${r.order_id}</span><span class="cell-sub">${esc(r.restaurant_name)} → ${esc(r.customer_name)}</span></td>
+                <td><select class="inline-select" data-inline-select="${r.id}" data-field="courier_id">${cOpts}</select></td>
+                <td><select class="inline-select" data-inline-select="${r.id}" data-field="status">${dOpts}</select></td>
+                <td>~${r.estimated_delivery_minutes}m<span class="cell-sub">${r.delivery_time ? 'Done: ' + esc(r.delivery_time) : r.pickup_time ? 'Picked: ' + esc(r.pickup_time) : 'Awaiting pickup'}</span></td>
+                <td><span class="cell-sub">${esc(r.notes || '—')}</span></td>
+                <td>${actionButtons(r.id, compBtn)}</td>
+            </tr>`;
+        }
+
+        if (tab === 'reviews') {
+            const rOpts = [5, 4, 3, 2, 1]
+                .map(n => `<option value="${n}" ${n === r.rating ? 'selected' : ''}>${n} ★</option>`).join('');
+            return `<tr>
+                <td>#${r.id}</td>
+                <td>Order #${r.order_id}</td>
+                <td>${esc(r.customer_name)}</td>
+                <td><span class="cell-main">${esc(r.restaurant_name)}</span></td>
+                <td><select class="inline-select" data-inline-select="${r.id}" data-field="rating">${rOpts}</select></td>
+                <td><span class="cell-sub" title="${esc(r.comment)}">${esc(r.comment || '—')}</span></td>
+                <td><span class="cell-sub">${esc(r.created_at)}</span></td>
+                <td>${actionButtons(r.id)}</td>
+            </tr>`;
+        }
+
+        return '';
+    }
+
+    // =========================================================================
+    // 3. UNIVERSAL MODAL FORM BUILDER (CREATE & EDIT ALL 10 ENTITIES)
+    // =========================================================================
+
+    function inputField(label, name, val = '', type = 'text', attrs = '', full = false) {
+        return `<label class="${full ? 'full-span' : ''}">
+            ${esc(label)}
+            <input type="${type}" name="${name}" value="${esc(val)}" ${attrs}>
+        </label>`;
+    }
+
+    function textareaField(label, name, val = '') {
+        return `<label class="full-span">
+            ${esc(label)}
+            <textarea name="${name}" rows="2">${esc(val)}</textarea>
+        </label>`;
+    }
+
+    function selectField(label, name, options, selectedVal, full = false) {
+        const opts = options
+            .map(([v, txt]) => `<option value="${esc(v)}" ${String(v) === String(selectedVal ?? '') ? 'selected' : ''}>${esc(txt)}</option>`)
+            .join('');
+        return `<label class="${full ? 'full-span' : ''}">
+            ${esc(label)}
+            <select name="${name}">${opts}</select>
+        </label>`;
+    }
+
+    function checkField(label, name, checked) {
+        return `<label class="modal-check">
+            <input type="checkbox" name="${name}" ${checked ? 'checked' : ''}>
+            ${esc(label)}
+        </label>`;
+    }
+
+    function openEntityModal(table, record = null) {
+        editingState = { table, id: record ? record.id : null };
+        const r = record || {};
+        const isNew = !record;
+        const L = overviewData.lookups;
+
+        $('modal-title').textContent = `${isNew ? 'Create New' : 'Edit'} ${table.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase())} ${isNew ? '' : '#' + r.id}`;
+        $('modal-error').hidden = true;
+
+        let html = '';
+
+        if (table === 'users') {
+            html = [
+                inputField('Full Name', 'full_name', r.full_name, 'text', 'required'),
+                inputField('Username', 'username', r.username, 'text', 'required'),
+                inputField('Email Address', 'email', r.email, 'email', 'required'),
+                inputField('Phone', 'phone', r.phone, 'tel'),
+                selectField('Role Group', 'role', L.user_groups.map(g => [g.code, `${g.name} (${g.code})`]), r.role || 'customer'),
+                inputField(isNew ? 'Initial Password (default Test1234!)' : 'Reset Password (leave blank to keep)', 'password', '', 'text', isNew ? 'placeholder="Test1234!"' : 'placeholder="Unchanged"'),
+                checkField('Account Active (can sign in)', 'is_active', isNew ? true : r.is_active),
+            ].join('');
+        } else if (table === 'user_groups') {
+            html = [
+                inputField('Role Code (e.g. supervisor)', 'code', r.code, 'text', 'required'),
+                inputField('Display Name', 'name', r.name, 'text', 'required'),
+                textareaField('Description', 'description', r.description),
+                checkField('Can Access Admin Dashboard', 'can_access_admin', r.can_access_admin),
+                checkField('Can Manage Restaurants', 'can_manage_restaurants', r.can_manage_restaurants),
+                checkField('Can Deliver Orders', 'can_deliver', r.can_deliver),
+                checkField('Can Place Customer Orders', 'can_order', isNew ? true : r.can_order),
+            ].join('');
+        } else if (table === 'restaurants') {
+            html = [
+                inputField('Restaurant Name', 'name', r.name, 'text', 'required'),
+                inputField('Cuisine Type', 'cuisine_type', r.cuisine_type || 'Italian', 'text', 'required'),
+                selectField('Owner User', 'owner_id', L.users.map(u => [u.id, u.label]), r.owner_id, true),
+                inputField('Phone', 'phone', r.phone, 'tel'),
+                inputField('Email', 'email', r.email, 'email'),
+                inputField('Street Address', 'address', r.address, 'text', 'required', true),
+                inputField('Delivery ETA (mins)', 'delivery_eta_mins', r.delivery_eta_mins ?? 22, 'number', 'min="1" required'),
+                inputField('Delivery Fee (TRY)', 'delivery_fee', r.delivery_fee ?? 20, 'number', 'min="0" step="0.01" required'),
+                inputField('Min Order Amount (TRY)', 'min_order_amount', r.min_order_amount ?? 120, 'number', 'min="0" step="0.01" required'),
+                inputField('Rating Override (1.00–5.00)', 'rating', r.rating ?? 5.0, 'number', 'min="1" max="5" step="0.01" required'),
+                inputField('Banner Image URL', 'image_url', r.image_url, 'url', '', true),
+                textareaField('Description', 'description', r.description),
+                checkField('Restaurant Open / Active', 'is_active', isNew ? true : r.is_active),
+                checkField('Auto-promote selected user to Owner role', 'auto_promote_owner', true),
+            ].join('');
+        } else if (table === 'categories') {
+            html = [
+                inputField('Category Name', 'name', r.name, 'text', 'required'),
+                inputField('Emoji Icon', 'icon', r.icon || '🍽️', 'text', 'required'),
+                inputField('Display Sort Order', 'sort_order', r.sort_order ?? 1, 'number', 'required'),
+                checkField('Category Active', 'is_active', isNew ? true : r.is_active),
+                textareaField('Description', 'description', r.description),
+            ].join('');
+        } else if (table === 'menu_items') {
+            html = [
+                selectField('Restaurant', 'restaurant_id', L.restaurants.map(x => [x.id, x.name]), r.restaurant_id),
+                selectField('Category', 'category', L.categories.map(c => [c.name, `${c.icon} ${c.name}`]), r.category),
+                inputField('Dish Title', 'title', r.title, 'text', 'required', true),
+                inputField('Price (TRY)', 'price', r.price ?? 200, 'number', 'min="0" step="0.01" required'),
+                inputField('Calories (kcal)', 'calories', r.calories ?? 550, 'number', 'min="0" required'),
+                inputField('Prep Time (mins)', 'prep_time_mins', r.prep_time_mins ?? 15, 'number', 'min="1" required'),
+                inputField('Photo URL', 'image_url', r.image_url, 'url'),
+                textareaField('Description', 'description', r.description),
+                checkField('Available to Order', 'is_available', isNew ? true : r.is_available),
+                checkField('Featured on Storefront', 'is_featured', r.is_featured),
+            ].join('');
+        } else if (table === 'addresses') {
+            html = [
+                selectField('User', 'user_id', L.users.map(u => [u.id, u.label]), r.user_id, true),
+                inputField('Address Title (e.g. Dorm, Home)', 'title', r.title || 'Home', 'text', 'required'),
+                inputField('City', 'city', r.city || 'Nicosia', 'text', 'required'),
+                inputField('Street / Building / Room', 'street_address', r.street_address, 'text', 'required', true),
+                inputField('Postal Code', 'postal_code', r.postal_code, 'text'),
+                checkField('Set as User Default Address', 'is_default', r.is_default),
+            ].join('');
+        } else if (table === 'orders') {
+            html = [
+                selectField('Customer', 'customer_id', L.users.map(u => [u.id, u.label]), r.customer_id),
+                selectField('Restaurant', 'restaurant_id', L.restaurants.map(x => [x.id, x.name]), r.restaurant_id),
+                selectField('Delivery Address', 'address_id', L.addresses.map(a => [a.id, a.label]), r.address_id, true),
+                selectField('Order Status', 'status', ['pending', 'preparing', 'on_the_way', 'delivered', 'cancelled'].map(s => [s, s]), r.status || 'pending'),
+                selectField('Payment Method', 'payment_method', ['credit_card', 'campus_card', 'online_wallet', 'cash_on_delivery'].map(s => [s, s]), r.payment_method || 'credit_card'),
+                selectField('Payment Status', 'payment_status', ['paid', 'pending', 'refunded'].map(s => [s, s]), r.payment_status || 'paid'),
+                inputField('Subtotal Amount (TRY)', 'subtotal_amount', r.subtotal_amount ?? 0, 'number', 'min="0" step="0.01" required'),
+                inputField('Delivery Fee (TRY)', 'delivery_fee', r.delivery_fee ?? 20, 'number', 'min="0" step="0.01" required'),
+                inputField('Discount Amount (TRY)', 'discount_amount', r.discount_amount ?? 0, 'number', 'min="0" step="0.01" required'),
+                inputField('Total Payable Override (TRY)', 'total_amount', r.total_amount ?? 20, 'number', 'min="0" step="0.01" required'),
+                checkField('Recalculate Total = Subtotal + Fee − Discount', 'auto_recalculate_total', false),
+                textareaField('Special Instructions', 'special_instructions', r.special_instructions),
+            ].join('');
+        } else if (table === 'order_items') {
+            html = [
+                selectField('Order', 'order_id', L.orders.map(o => [o.id, o.label]), r.order_id, true),
+                selectField('Menu Item', 'menu_item_id', L.menu_items.map(m => [m.id, `${m.title} (${m.restaurant_name} — ₺${m.price})`]), r.menu_item_id, true),
+                inputField('Quantity', 'quantity', r.quantity ?? 1, 'number', 'min="1" required'),
+                inputField('Unit Price Snapshot / Override (TRY)', 'unit_price', r.unit_price ?? '', 'number', 'min="0" step="0.01" placeholder="Auto from dish price"'),
+            ].join('');
+        } else if (table === 'deliveries') {
+            const courierOpts = [['', '— Unassigned —'], ...L.users.filter(u => u.role === 'courier' || u.role === 'admin').map(u => [u.id, u.label])];
+            html = [
+                selectField('Order', 'order_id', L.orders.map(o => [o.id, o.label]), r.order_id, true),
+                selectField('Assigned Courier', 'courier_id', courierOpts, r.courier_id ?? ''),
+                selectField('Delivery Status', 'status', ['assigned', 'picked_up', 'in_transit', 'delivered', 'failed'].map(s => [s, s]), r.status || 'assigned'),
+                inputField('Estimated Minutes', 'estimated_delivery_minutes', r.estimated_delivery_minutes ?? 25, 'number', 'min="1" required'),
+                inputField('Pickup Timestamp', 'pickup_time', r.pickup_time_input || '', 'datetime-local'),
+                inputField('Delivery Timestamp', 'delivery_time', r.delivery_time_input || '', 'datetime-local'),
+                textareaField('Courier / Dispatch Notes', 'notes', r.notes),
+            ].join('');
+        } else if (table === 'reviews') {
+            html = [
+                selectField('Order', 'order_id', L.orders.map(o => [o.id, o.label]), r.order_id, true),
+                selectField('Customer', 'customer_id', L.users.map(u => [u.id, u.label]), r.customer_id),
+                selectField('Restaurant', 'restaurant_id', L.restaurants.map(x => [x.id, x.name]), r.restaurant_id),
+                selectField('Star Rating', 'rating', [[5, '5 ★ Excellent'], [4, '4 ★ Great'], [3, '3 ★ Good'], [2, '2 ★ Fair'], [1, '1 ★ Poor']], r.rating ?? 5),
+                textareaField('Review Comment', 'comment', r.comment),
+            ].join('');
+        }
+
+        $('modal-fields').innerHTML = html;
+        $('entity-modal').showModal();
+    }
+
+    async function submitEntityModal(e) {
+        e.preventDefault();
+        if (!editingState) return;
+
+        const form = $('entity-form');
+        const payload = {};
+        for (const el of form.elements) {
+            if (!el.name) continue;
+            if (el.type === 'checkbox') payload[el.name] = el.checked;
+            else payload[el.name] = el.value;
+        }
+
+        const { table, id } = editingState;
+        const url = id ? `/api/admin/tables/${table}/${id}/` : `/api/admin/tables/${table}/`;
+        const method = id ? 'PATCH' : 'POST';
+
+        $('modal-save').disabled = true;
+        $('modal-error').hidden = true;
+
+        try {
+            const res = await api(url, method, payload);
+            $('entity-modal').close();
+            toast(res.message || 'Saved successfully.');
+            await loadOverview();
+            await loadTableData(table);
+        } catch (err) {
+            $('modal-error').textContent = err.message;
+            $('modal-error').hidden = false;
+        } finally {
+            $('modal-save').disabled = false;
+        }
+    }
+
+    // =========================================================================
+    // 4. ORDER LINE-ITEMS & PROMO DISCOUNT TAMPER MODAL
+    // =========================================================================
+
+    async function openOrderItemsModal(orderId) {
+        activeOrderModalId = orderId;
+        const data = await api(`/api/admin/orders/${orderId}/items/`);
+        const o = data.order;
+
+        $('oi-modal-title').textContent = `Order #${o.id} — Line Items & Discount Control`;
+        $('oi-modal-sub').textContent = `Customer: ${o.customer_name} · Restaurant: ${o.restaurant_name} · Status: ${o.status}`;
+        $('oi-summary-bar').innerHTML = `
+            <span>Items Subtotal: <strong>${money(o.subtotal_amount)}</strong></span>
+            <span>Delivery Fee: <strong>${money(o.delivery_fee)}</strong></span>
+            <span>Discount: <strong>−${money(o.discount_amount)}</strong></span>
+            <span>Net Total: <strong style="color:var(--accent);font-size:16px;">${money(o.total_amount)}</strong></span>
+        `;
+
+        const dishes = overviewData.lookups.menu_items.filter(m => m.restaurant_id === o.restaurant_id);
+        const allDishes = dishes.length ? dishes : overviewData.lookups.menu_items;
+        $('oi-add-dish').innerHTML = allDishes
+            .map(m => `<option value="${m.id}">${esc(m.title)} (${money(m.price)})</option>`)
+            .join('');
+
+        $('oi-tbody').innerHTML = data.items.map(it => `
+            <tr>
+                <td>#${it.id}</td>
+                <td><strong>${esc(it.dish_title)}</strong></td>
+                <td><input type="number" min="1" value="${it.quantity}" data-oi-qty="${it.id}" style="width:68px;padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);"></td>
+                <td><input type="number" min="0" step="0.01" value="${it.unit_price}" data-oi-price="${it.id}" style="width:95px;padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);"></td>
+                <td><strong>${money(it.subtotal)}</strong></td>
+                <td>
+                    <div class="row-actions">
+                        <button type="button" class="btn-secondary btn-sm" data-save-oi="${it.id}">Save</button>
+                        <button type="button" class="btn-danger-outline btn-sm" data-del-oi="${it.id}">Remove</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No line items on this order.</td></tr>';
+
+        if (!$('order-items-modal').open) $('order-items-modal').showModal();
+    }
+
+    // =========================================================================
+    // 5. STATISTICAL SQL QUERIES, VIEWS & PL/PGSQL LAB
+    // =========================================================================
+
+    function tableFromResult(columns, rows) {
+        if (!columns?.length) return '<p class="topbar-sub">Executed cleanly (no result rows).</p>';
+        return `<table class="data-table">
+            <thead><tr>${columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+            <tbody>
+                ${rows.map(r => `<tr>${r.map(v => `<td>${esc(v ?? '—')}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${columns.length}">0 rows returned.</td></tr>`}
+            </tbody>
+        </table>`;
+    }
+
+    async function loadSqlLab() {
+        $('queries-container').innerHTML = '<p class="topbar-sub">Executing all 8 statistical SQL queries live on Supabase...</p>';
+        const data = await api('/api/admin/sql-lab/');
+
+        $('queries-container').innerHTML = data.queries.map(q => `
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h3>${esc(q.title)}</h3>
+                        <p class="topbar-sub">Demonstrates: ${esc(q.concepts)}</p>
+                    </div>
+                    <span class="panel-tag">${q.rows.length} ROWS</span>
+                </div>
+                <details>
+                    <summary style="cursor:pointer;color:var(--accent);font-weight:700;font-size:12.5px;margin-bottom:8px;">View PostgreSQL Source Query</summary>
+                    <pre class="sql-code">${esc(q.sql)}</pre>
+                </details>
+                <div class="table-scroll">${tableFromResult(q.columns, q.rows)}</div>
+            </div>
+        `).join('');
+
+        $('views-container').innerHTML = data.views.map(v => `
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h3>VIEW <code>${esc(v.view_name)}</code></h3>
+                        <p class="topbar-sub">${esc(v.description)}</p>
+                    </div>
+                    <span class="panel-tag">${v.rows.length} ROWS</span>
+                </div>
+                <div class="table-scroll">${tableFromResult(v.columns, v.rows)}</div>
+            </div>
+        `).join('');
+
+        renderRoutineParams();
+    }
+
+    function renderRoutineParams() {
+        const routine = $('routine-select').value;
+        const L = overviewData.lookups;
+        const orderOpts = (L.orders || []).map(o => `<option value="${o.id}">Order #${o.id}</option>`).join('');
+        const restOpts = (L.restaurants || []).map(r => `<option value="${r.id}">#${r.id} ${esc(r.name)}</option>`).join('');
+        const userOpts = (L.users || []).map(u => `<option value="${u.id}">${esc(u.label)}</option>`).join('');
+        const courierOpts = (L.users || []).filter(u => u.role === 'courier').map(u => `<option value="${u.id}">${esc(u.full_name)}</option>`).join('');
+
+        if (routine === 'fn_calculate_order_total') {
+            $('routine-params').innerHTML = `<label>Order <select name="order_id">${orderOpts}</select></label>`;
+        } else if (routine === 'fn_get_restaurant_avg_rating') {
+            $('routine-params').innerHTML = `<label>Restaurant <select name="restaurant_id">${restOpts}</select></label>`;
+        } else if (routine === 'fn_get_customer_lifetime_stats') {
+            $('routine-params').innerHTML = `<label>Customer / User <select name="user_id">${userOpts}</select></label>`;
+        } else if (routine === 'sp_apply_order_discount') {
+            $('routine-params').innerHTML = `
+                <label>Order <select name="order_id">${orderOpts}</select></label>
+                <label>Discount % <input type="number" name="discount_percent" value="10" min="0" max="100"></label>`;
+        } else if (routine === 'sp_complete_delivery') {
+            $('routine-params').innerHTML = `
+                <label>Order <select name="order_id">${orderOpts}</select></label>
+                <label>Courier <select name="courier_id">${courierOpts}</select></label>
+                <label>Notes <input type="text" name="notes" value="Verified via Admin Lab"></label>`;
+        }
+    }
+
+    // =========================================================================
+    // 6. EVENT DELEGATION & HANDLERS
+    // =========================================================================
+
+    document.addEventListener('click', async e => {
+        const tabBtn = e.target.closest('.side-link[data-tab]');
+        if (tabBtn) {
+            await switchTab(tabBtn.dataset.tab);
+            return;
+        }
+
+        const sqlTabBtn = e.target.closest('.sql-subtab[data-sqltab]');
+        if (sqlTabBtn) {
+            const target = sqlTabBtn.dataset.sqltab;
+            document.querySelectorAll('.sql-subtab').forEach(b => b.classList.toggle('active', b === sqlTabBtn));
+            ['queries', 'views', 'routines'].forEach(k => { $(`sqltab-${k}`).hidden = k !== target; });
+            return;
+        }
+
+        const jumpMenu = e.target.closest('[data-jump-menu]');
+        if (jumpMenu) {
+            const rid = jumpMenu.dataset.jumpMenu;
+            await switchTab('menu_items');
+            $('table-filter-1').value = rid;
+            renderTableRows();
+            return;
+        }
+
+        const inlineToggle = e.target.closest('[data-inline-toggle]');
+        if (inlineToggle) {
+            const id = inlineToggle.dataset.inlineToggle;
+            const field = inlineToggle.dataset.field;
+            const curVal = inlineToggle.dataset.val === 'true';
+            try {
+                const res = await api(`/api/admin/tables/${currentTab}/${id}/`, 'PATCH', { [field]: !curVal });
+                toast(res.message);
+                await loadTableData(currentTab);
+            } catch (err) {
+                toast(err.message, true);
+            }
+            return;
+        }
+
+        const editBtn = e.target.closest('[data-edit-id]');
+        if (editBtn) {
+            const row = tableRows.find(x => String(x.id) === String(editBtn.dataset.editId));
+            if (row) openEntityModal(currentTab, row);
+            return;
+        }
+
+        const delBtn = e.target.closest('[data-del-id]');
+        if (delBtn) {
+            const id = delBtn.dataset.delId;
+            if (!confirm(`Delete record #${id} from ${currentTab}?`)) return;
+            try {
+                const res = await api(`/api/admin/tables/${currentTab}/${id}/`, 'DELETE');
+                toast(res.message);
+                await loadOverview();
+                await loadTableData(currentTab);
+            } catch (err) {
+                if (err.canForce) {
+                    const forceOk = confirm(`${err.message}\n\nClick OK to FORCE CASCADE DELETE #${id} and all its dependent records.`);
+                    if (forceOk) {
+                        try {
+                            const res2 = await api(`/api/admin/tables/${currentTab}/${id}/?force=1`, 'DELETE');
+                            toast(res2.message);
+                            await loadOverview();
+                            await loadTableData(currentTab);
+                        } catch (err2) {
+                            toast(err2.message, true);
+                        }
+                    }
+                } else {
+                    toast(err.message, true);
+                }
+            }
+            return;
+        }
+
+        const manageItemsBtn = e.target.closest('[data-manage-items]');
+        if (manageItemsBtn) {
+            await openOrderItemsModal(Number(manageItemsBtn.dataset.manageItems));
+            return;
+        }
+
+        const saveOi = e.target.closest('[data-save-oi]');
+        if (saveOi) {
+            const iid = saveOi.dataset.saveOi;
+            const qty = document.querySelector(`[data-oi-qty="${iid}"]`).value;
+            const price = document.querySelector(`[data-oi-price="${iid}"]`).value;
+            try {
+                await api(`/api/admin/tables/order_items/${iid}/`, 'PATCH', { quantity: Number(qty), unit_price: Number(price) });
+                toast('Line item updated & order total synced!');
+                await openOrderItemsModal(activeOrderModalId);
+                await loadTableData('orders');
+            } catch (err) {
+                toast(err.message, true);
+            }
+            return;
+        }
+
+        const delOi = e.target.closest('[data-del-oi]');
+        if (delOi) {
+            try {
+                await api(`/api/admin/tables/order_items/${delOi.dataset.delOi}/`, 'DELETE');
+                toast('Line item removed & order total synced!');
+                await openOrderItemsModal(activeOrderModalId);
+                await loadTableData('orders');
+            } catch (err) {
+                toast(err.message, true);
+            }
+            return;
+        }
+
+        const compDeliv = e.target.closest('[data-complete-deliv]');
+        if (compDeliv) {
+            try {
+                const res = await api('/api/admin/sql-lab/execute-routine/', 'POST', {
+                    routine: 'sp_complete_delivery',
+                    order_id: Number(compDeliv.dataset.completeDeliv),
+                    courier_id: compDeliv.dataset.courier ? Number(compDeliv.dataset.courier) : null,
+                    notes: 'Completed by Administrator',
+                });
+                toast(res.message);
+                await loadTableData('deliveries');
+            } catch (err) {
+                toast(err.message, true);
+            }
         }
     });
 
-    $("catalog-form").addEventListener(
-        "submit", saveEditor
-    );
-
-    $("cancel-editor").addEventListener("click", () => {
-        $("catalog-editor").close();
+    document.addEventListener('change', async e => {
+        const inlineSel = e.target.closest('[data-inline-select]');
+        if (inlineSel) {
+            const id = inlineSel.dataset.inlineSelect;
+            const field = inlineSel.dataset.field;
+            try {
+                const res = await api(`/api/admin/tables/${currentTab}/${id}/`, 'PATCH', { [field]: inlineSel.value });
+                toast(res.message);
+                await loadTableData(currentTab);
+            } catch (err) {
+                toast(err.message, true);
+                await loadTableData(currentTab);
+            }
+        }
     });
 
-    $("theme-toggle").addEventListener(
-        "click", changeTheme
-    );
+    $('table-search').addEventListener('input', renderTableRows);
+    $('table-filter-1').addEventListener('change', renderTableRows);
+    $('table-filter-2').addEventListener('change', renderTableRows);
 
-    // Temporary logout for demo mode
+    $('btn-create-record').addEventListener('click', () => openEntityModal(currentTab, null));
+    $('modal-close').addEventListener('click', () => $('entity-modal').close());
+    $('modal-cancel').addEventListener('click', () => $('entity-modal').close());
+    $('entity-form').addEventListener('submit', submitEntityModal);
 
-    if (DEMO_MODE) {
+    $('oi-modal-close').addEventListener('click', () => $('order-items-modal').close());
+    $('oi-add-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        try {
+            await api('/api/admin/tables/order_items/', 'POST', {
+                order_id: activeOrderModalId,
+                menu_item_id: Number($('oi-add-dish').value),
+                quantity: Number($('oi-add-qty').value),
+                unit_price: $('oi-add-price').value,
+            });
+            $('oi-add-price').value = '';
+            toast('Dish added & order total recalculated!');
+            await openOrderItemsModal(activeOrderModalId);
+            await loadTableData('orders');
+        } catch (err) {
+            toast(err.message, true);
+        }
+    });
 
-        $("reset-demo").addEventListener("click", resetDemo);
+    $('oi-discount-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        try {
+            const res = await api('/api/admin/sql-lab/execute-routine/', 'POST', {
+                routine: 'sp_apply_order_discount',
+                order_id: activeOrderModalId,
+                discount_percent: Number($('oi-discount-pct').value),
+            });
+            toast(res.message);
+            await openOrderItemsModal(activeOrderModalId);
+            await loadTableData('orders');
+        } catch (err) {
+            toast(err.message, true);
+        }
+    });
 
-        const logoutForm = document.querySelector(
-            'form[action="/logout/"]'
-        );
+    $('routine-select').addEventListener('change', renderRoutineParams);
+    $('routine-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const payload = { routine: $('routine-select').value };
+        for (const el of $('routine-params').querySelectorAll('input, select')) {
+            if (el.name) payload[el.name] = el.value;
+        }
+        try {
+            const res = await api('/api/admin/sql-lab/execute-routine/', 'POST', payload);
+            $('routine-sql').textContent = res.sql;
+            $('routine-table-wrap').innerHTML = tableFromResult(res.columns, res.rows);
+            $('routine-result').hidden = false;
+            toast(res.message);
+            await loadOverview();
+        } catch (err) {
+            toast(err.message, true);
+        }
+    });
 
-        logoutForm?.addEventListener("submit", event => {
+    $('refresh-current').addEventListener('click', () => switchTab(currentTab));
+    $('toggle-sidebar').addEventListener('click', () => $('sidebar').classList.toggle('open'));
 
-            event.preventDefault();
-            location.href = "./login.html";
+    $('theme-switch').addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('cb_admin_theme', next); } catch {}
+        if (currentTab === 'overview') renderCharts();
+    });
 
-        });
-    }
-}
-
-
-// ==========================================
-// 19. START THE ADMIN DASHBOARD
-// ==========================================
-
-function initialize() {
-
-    createLayout();
-    initializeEvents();
-
-    let savedTheme = "light";
-
+    // Boot
     try {
-        savedTheme = localStorage.getItem("theme") || "light";
+        const savedTheme = localStorage.getItem('cb_admin_theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') root.dataset.theme = savedTheme;
     } catch {}
 
-    applyTheme(savedTheme === "dark" ? "dark" : "light");
-
-    $("demo-notice").hidden = !DEMO_MODE;
-
-    if (DEMO_MODE) {
-        document.querySelector(
-            "#dashboard-section h1"
-        ).textContent = "Welcome, Admin!";
-    }
-
-    showSection("dashboard");
-}
-
-initialize();
+    switchTab('overview');
+})();

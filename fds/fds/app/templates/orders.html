@@ -1,0 +1,281 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusBites | My Orders &amp; Reviews</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'home.css' %}">
+    <script src="{% static 'script.js' %}" defer></script>
+</head>
+<body class="customer-page">
+
+    <header class="customer-header">
+        <div class="brand-cluster">
+            <a href="/" class="brand">Campus<span>Bites</span></a>
+            <span class="role-chip">{{ current_user.role|upper }}</span>
+        </div>
+
+        <nav class="customer-nav">
+            <a href="/">Storefront</a>
+            <a href="{% url 'orders_page' %}" class="active">My Orders</a>
+            <a href="{% url 'profile_page' %}">Profile &amp; Addresses</a>
+            {% if user_perms.can_access_admin %}
+                <a href="{% url 'admin_dashboard' %}" class="portal-pill">🛡️ Admin Center</a>
+            {% endif %}
+            {% if user_perms.can_manage_restaurants %}
+                <a href="/portal/?tab=owner" class="portal-pill">👨‍🍳 Kitchen Portal</a>
+            {% endif %}
+            {% if user_perms.can_deliver %}
+                <a href="/portal/?tab=courier" class="portal-pill">🛵 Courier Dispatch</a>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </nav>
+
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false">
+            <span class="toggle-track"><span class="track-icon sun">☀</span><span class="track-icon moon">☾</span></span>
+            <span class="theme-thumb"><span class="theme-thumb-icon">☀</span></span>
+        </button>
+    </header>
+
+    <main class="customer-main">
+        <div class="page-banner">
+            <div>
+                <span class="hero-label">LIVE ORDER TRACKING &amp; VERIFIED REVIEWS</span>
+                <h1>My Orders</h1>
+                <p>Track preparation &amp; courier status in real time, cancel pending orders, or review completed deliveries.</p>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button type="button" class="outline-action" id="refresh-orders">↻ Refresh Status</button>
+                <a href="/" class="catalog-button">+ New Order</a>
+            </div>
+        </div>
+
+        <div id="orders-container">
+            <p class="catalog-muted">Loading your orders from Supabase...</p>
+        </div>
+
+        <dialog id="review-dialog" class="cart-dialog">
+            <div class="section-heading">
+                <h2 id="review-dialog-title">Rate Your Order</h2>
+                <button type="button" class="outline-action" id="close-review">✕ Close</button>
+            </div>
+            <form id="review-form" class="checkout-form">
+                <input type="hidden" id="rev-order-id">
+                <input type="hidden" id="rev-existing-id">
+
+                <label for="rev-rating">Star Rating (1–5)</label>
+                <select id="rev-rating" required>
+                    <option value="5">★★★★★ (5 — Excellent)</option>
+                    <option value="4">★★★★☆ (4 — Great)</option>
+                    <option value="3">★★★☆☆ (3 — Good)</option>
+                    <option value="2">★★☆☆☆ (2 — Fair)</option>
+                    <option value="1">★☆☆☆☆ (1 — Poor)</option>
+                </select>
+
+                <label for="rev-comment">Your Review Comment</label>
+                <textarea id="rev-comment" rows="3" placeholder="How was the food temperature, taste, and delivery speed?"></textarea>
+
+                <p id="rev-error" class="error" hidden></p>
+
+                <div class="checkout-actions">
+                    <button type="button" class="outline-action" id="delete-review-btn" hidden style="color:#dc2626;border-color:#dc2626;">Delete Review</button>
+                    <button type="submit" class="catalog-button">Save Review</button>
+                </div>
+            </form>
+        </dialog>
+
+        <p id="cart-notice" class="cart-notice" role="status" hidden></p>
+    </main>
+
+    <footer>CampusBites · Live Order &amp; Review History · CMPE344 Project</footer>
+
+    <script>
+    (() => {
+        const $ = id => document.getElementById(id);
+        const csrf = () => document.querySelector('[name="csrfmiddlewaretoken"]')?.value || '';
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const money = n => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(Number(n || 0));
+        let orders = [];
+
+        function toast(msg) {
+            const el = $('cart-notice');
+            el.textContent = msg;
+            el.hidden = false;
+            setTimeout(() => { el.hidden = true; }, 2400);
+        }
+
+        function pipelineHTML(status) {
+            if (status === 'cancelled') {
+                return `<div class="status-pill status-cancelled" style="margin:10px 0;">Order Cancelled</div>`;
+            }
+            const steps = ['pending', 'preparing', 'on_the_way', 'delivered'];
+            const labels = { pending: '1. Pending', preparing: '2. Preparing', on_the_way: '3. On the Way', delivered: '4. Delivered' };
+            const idx = steps.indexOf(status);
+            return `<div class="order-pipeline">
+                ${steps.map((s, i) => `<div class="pipeline-step ${i < idx ? 'done' : i === idx ? 'current' : ''}">${labels[s]}</div>`).join('')}
+            </div>`;
+        }
+
+        function renderOrders() {
+            if (!orders.length) {
+                $('orders-container').innerHTML = `
+                    <div class="panel-card" style="text-align:center; padding:48px;">
+                        <h3>No orders placed yet</h3>
+                        <p class="catalog-muted">Head over to the live storefront and place your first campus meal order!</p>
+                        <p style="margin-top:18px;"><a href="/" class="catalog-button">Browse Restaurants →</a></p>
+                    </div>`;
+                return;
+            }
+
+            $('orders-container').innerHTML = orders.map(o => {
+                const itemsList = o.items.map(it =>
+                    `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--home-border);font-size:14px;">
+                        <span><strong>${it.quantity}×</strong> ${esc(it.title)}</span>
+                        <span>${money(it.subtotal)}</span>
+                    </div>`
+                ).join('');
+
+                const deliveryBlock = o.delivery ? `
+                    <div class="food-meta" style="margin-top:12px;">
+                        <span>🛵 Delivery: <strong>${esc(o.delivery.status)}</strong></span>
+                        <span>👤 Courier: ${esc(o.delivery.courier_name)} ${o.delivery.courier_phone ? '(' + esc(o.delivery.courier_phone) + ')' : ''}</span>
+                        <span>◷ Est: ~${o.delivery.estimated_delivery_minutes || 25} min</span>
+                        ${o.delivery.delivery_time ? `<span>✓ Delivered at ${esc(o.delivery.delivery_time)}</span>` : ''}
+                    </div>` : '';
+
+                const reviewBlock = o.review ? `
+                    <div style="margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--home-bg);border:1px solid var(--home-border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                        <div>
+                            <span class="stars">${'★'.repeat(o.review.rating)}${'☆'.repeat(5 - o.review.rating)}</span>
+                            <strong style="margin-left:6px;">Your Review:</strong>
+                            <span class="catalog-muted">${esc(o.review.comment || 'No written comment')}</span>
+                        </div>
+                        <button type="button" class="outline-action" data-review-order="${o.id}">Edit / Delete Review</button>
+                    </div>` : (o.status === 'delivered' ? `
+                    <div style="margin-top:14px;">
+                        <button type="button" class="catalog-button" data-review-order="${o.id}">★ Rate &amp; Review Order</button>
+                    </div>` : '');
+
+                return `
+                <article class="panel-card">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+                        <div>
+                            <span class="hero-label">ORDER #${o.id} · ${esc(o.created_at)}</span>
+                            <h3 style="margin:4px 0;">${esc(o.restaurant_name)} <small class="catalog-muted">(${esc(o.restaurant_cuisine)})</small></h3>
+                            <p class="catalog-muted" style="margin:0;">📍 ${esc(o.address_title)}: ${esc(o.delivery_address)}</p>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="status-pill status-${esc(o.status)}">${esc(o.status.replaceAll('_', ' '))}</span>
+                            <span class="status-pill status-${esc(o.payment_status)}">${esc(o.payment_method.replaceAll('_', ' '))} · ${esc(o.payment_status)}</span>
+                            ${o.status === 'pending' ? `<button type="button" class="outline-action" data-cancel-order="${o.id}" style="color:#dc2626;border-color:#dc2626;">Cancel Order</button>` : ''}
+                        </div>
+                    </div>
+
+                    ${pipelineHTML(o.status)}
+
+                    <div style="margin-top:12px;">${itemsList}</div>
+
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:10px;">
+                        <span class="catalog-muted">
+                            Subtotal: ${money(o.subtotal_amount)} · Delivery: ${money(o.delivery_fee)}
+                            ${o.discount_amount > 0 ? ` · Promo Discount: −${money(o.discount_amount)}` : ''}
+                            ${o.special_instructions ? ` · Note: "${esc(o.special_instructions)}"` : ''}
+                        </span>
+                        <strong style="font-size:20px;color:var(--home-accent);">Total: ${money(o.total_amount)}</strong>
+                    </div>
+
+                    ${deliveryBlock}
+                    ${reviewBlock}
+                </article>`;
+            }).join('');
+        }
+
+        async function loadOrders() {
+            const res = await fetch('/api/customer/orders/', { headers: { Accept: 'application/json' } });
+            const data = await res.json();
+            orders = data.orders || [];
+            renderOrders();
+        }
+
+        document.addEventListener('click', async e => {
+            const cancelBtn = e.target.closest('[data-cancel-order]');
+            if (cancelBtn) {
+                const oid = cancelBtn.dataset.cancelOrder;
+                if (!confirm(`Cancel pending Order #${oid}?`)) return;
+                const res = await fetch(`/api/customer/orders/${oid}/cancel/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': csrf() },
+                });
+                const data = await res.json();
+                toast(data.message || data.error);
+                await loadOrders();
+                return;
+            }
+
+            const revBtn = e.target.closest('[data-review-order]');
+            if (revBtn) {
+                const order = orders.find(o => String(o.id) === String(revBtn.dataset.reviewOrder));
+                if (!order) return;
+                $('rev-order-id').value = order.id;
+                $('rev-existing-id').value = order.review ? order.review.id : '';
+                $('rev-rating').value = order.review ? order.review.rating : '5';
+                $('rev-comment').value = order.review ? order.review.comment : '';
+                $('review-dialog-title').textContent = order.review
+                    ? `Edit Review for ${order.restaurant_name}`
+                    : `Rate ${order.restaurant_name} (Order #${order.id})`;
+                $('delete-review-btn').hidden = !order.review;
+                $('rev-error').hidden = true;
+                $('review-dialog').showModal();
+            }
+        });
+
+        $('review-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const existingId = $('rev-existing-id').value;
+            const url = existingId ? `/api/customer/reviews/${existingId}/` : '/api/customer/reviews/';
+            const method = existingId ? 'PATCH' : 'POST';
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf() },
+                body: JSON.stringify({
+                    order_id: Number($('rev-order-id').value),
+                    rating: Number($('rev-rating').value),
+                    comment: $('rev-comment').value.trim(),
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                $('rev-error').textContent = data.error || 'Could not save review.';
+                $('rev-error').hidden = false;
+                return;
+            }
+            $('review-dialog').close();
+            toast(data.message);
+            await loadOrders();
+        });
+
+        $('delete-review-btn').addEventListener('click', async () => {
+            const existingId = $('rev-existing-id').value;
+            if (!existingId || !confirm('Delete your review?')) return;
+            const res = await fetch(`/api/customer/reviews/${existingId}/`, {
+                method: 'DELETE',
+                headers: { 'X-CSRFToken': csrf() },
+            });
+            const data = await res.json();
+            $('review-dialog').close();
+            toast(data.message || data.error);
+            await loadOrders();
+        });
+
+        $('close-review').addEventListener('click', () => $('review-dialog').close());
+        $('refresh-orders').addEventListener('click', loadOrders);
+        loadOrders();
+    })();
+    </script>
+</body>
+</html>

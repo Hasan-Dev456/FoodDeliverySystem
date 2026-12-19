@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>CampusBites | Login</title>
+    <title>CampusBites | Sign In</title>
     <link rel="stylesheet" href="{% static 'style.css' %}">
     <script src="{% static 'script.js' %}" defer></script>
 </head>
@@ -13,23 +13,20 @@
 
     <header>
         <a class="brand" href="/">Campus<span>Bites</span></a>
-        <span class="tag">Campus food delivery</span>
+        <span class="tag">CMPE344 · Live Supabase Cloud Delivery</span>
 
         <div class="header-right">
             <button id="theme-toggle" class="theme-toggle"
                     type="button"
                     aria-label="Switch color theme"
                     aria-pressed="false">
-
                 <span class="toggle-track">
                     <span class="track-icon sun">☀</span>
                     <span class="track-icon moon">☾</span>
                 </span>
-
                 <span class="theme-thumb">
                     <span class="theme-thumb-icon">☀</span>
                 </span>
-
             </button>
         </div>
     </header>
@@ -37,59 +34,46 @@
     <main class="login-layout">
 
         <section class="hero">
-
-            <span class="eyebrow">
-                FRESH FOOD · CAMPUS DELIVERY
-            </span>
-
+            <span class="eyebrow">FRESH FOOD · CAMPUS DELIVERY</span>
             <h1>Good food.<br>Right to your door.</h1>
-
             <p>
-                Discover your favorite campus restaurants
-                and order a fresh meal, wherever you study.
+                Browse live campus restaurants, customize your order, track couriers in real time,
+                or sign in as staff and administrators to manage the entire platform.
             </p>
 
             <div class="hero-note">
-                01 &nbsp; Browse &nbsp; · &nbsp;
-                02 &nbsp; Order &nbsp; · &nbsp;
-                03 &nbsp; Enjoy
+                01 &nbsp; Browse Live Menus &nbsp; · &nbsp;
+                02 &nbsp; Instant Checkout &nbsp; · &nbsp;
+                03 &nbsp; Live Tracking &amp; Reviews
             </div>
-
         </section>
 
         <section class="login-card">
-
-            <span class="eyebrow accent">CUSTOMER LOGIN</span>
-
+            <span class="eyebrow accent">UNIFIED ACCOUNT SIGN IN</span>
             <h2>Welcome back!</h2>
-
             <p class="muted">
-                Sign in to access your orders and favorite meals.
+                Sign in with your username or email across any role.
             </p>
 
             {% if error %}
                 <p class="error" role="alert">{{ error }}</p>
             {% endif %}
 
-            <form method="post" action="{% url 'login' %}">
+            <form method="post" action="{% url 'login' %}" id="login-form">
                 {% csrf_token %}
-                {{ form.non_field_errors }}
                 <input type="hidden" name="next" value="{{ next }}">
 
-                <label for="username">Username</label>
-
+                <label for="username">Username or Email</label>
                 <input id="username"
                        name="username"
                        type="text"
-                       placeholder="Username"
+                       placeholder="e.g. john or admin@campusbites.edu"
                        autocomplete="username"
                        maxlength="255"
                        required>
 
                 <label for="password">Password</label>
-
                 <div class="password-field">
-
                     <input id="password"
                            name="password"
                            type="password"
@@ -97,36 +81,58 @@
                            autocomplete="current-password"
                            maxlength="256"
                            required>
-
                     <button id="toggle-password"
                             type="button"
                             aria-label="Show password"
                             aria-pressed="false">
                         Show
                     </button>
-
                 </div>
 
-                <button class="primary" type="submit">
-                    Sign in
-                </button>
-
+                <button class="primary" type="submit">Sign in</button>
             </form>
+
+            <div class="demo-accounts-box">
+                <p class="demo-accounts-title">Quick Test Accounts (Password: <code>Test1234!</code>)</p>
+                <div class="demo-pills">
+                    <button type="button" class="demo-pill" data-demo-user="admin" data-demo-pass="Test1234!">
+                        🛡️ Admin (<code>admin</code>)
+                    </button>
+                    <button type="button" class="demo-pill" data-demo-user="john" data-demo-pass="Test1234!">
+                        🍔 Customer (<code>john</code>)
+                    </button>
+                    <button type="button" class="demo-pill" data-demo-user="mario" data-demo-pass="Test1234!">
+                        👨‍🍳 Owner (<code>mario</code>)
+                    </button>
+                    <button type="button" class="demo-pill" data-demo-user="alex.courier" data-demo-pass="Test1234!">
+                        🛵 Courier (<code>alex.courier</code>)
+                    </button>
+                    <button type="button" class="demo-pill" data-demo-user="tech.omer" data-demo-pass="Test1234!">
+                        🔧 Tech Staff (<code>tech.omer</code>)
+                    </button>
+                </div>
+            </div>
 
             <p class="muted small">
                 Don't have an account?
-                <a class="auth-link" href="{% url 'register' %}">
-                    Sign up
-                </a>
+                <a class="auth-link" href="{% url 'register' %}">Create customer account</a>
             </p>
-
         </section>
 
     </main>
 
     <footer>
-        CampusBites &nbsp; · &nbsp; CMPE344 Food Delivery Project
+        CampusBites &nbsp; · &nbsp; CMPE344 Food Delivery Management System
     </footer>
 
+    <script>
+        document.querySelectorAll('[data-demo-user]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('username').value = btn.dataset.demoUser;
+                document.getElementById('password').value = btn.dataset.demoPass;
+                document.getElementById('username').focus();
+            });
+        });
+    </script>
 </body>
 </html>
