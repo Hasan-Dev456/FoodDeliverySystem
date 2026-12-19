@@ -138,8 +138,55 @@
 
 .hero-food {
     flex: 0 0 auto;
-    text-align: center;
-    font-size: clamp(90px, 14vw, 190px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-emblem {
+    width: 170px;
+    height: 170px;
+    border-radius: 36px;
+    background: linear-gradient(135deg, #c2410c 0%, #ea580c 100%);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 20px 45px rgba(194, 65, 12, 0.28);
+}
+
+.hero-emblem svg {
+    width: 96px;
+    height: 96px;
+}
+
+.nav-svg {
+    width: 16px;
+    height: 16px;
+    vertical-align: -2px;
+}
+
+.meta-svg {
+    width: 13px;
+    height: 13px;
+    vertical-align: -2px;
+    margin-right: 3px;
+    opacity: 0.85;
+}
+
+.photo-fallback-svg {
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+    background: var(--home-accent);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.photo-fallback-svg svg {
+    width: 36px;
+    height: 36px;
 }
 
 .food-search {
@@ -186,17 +233,38 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 18px 10px;
+    gap: 10px;
+    padding: 20px 12px;
     border: 1px solid var(--home-border);
-    border-radius: 16px;
+    border-radius: 18px;
     background: var(--home-card);
     color: var(--home-text);
     cursor: pointer;
-    transition: transform 0.2s, border-color 0.2s;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
-.category-card span { font-size: 34px; }
+.cat-icon-badge {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #c2410c 0%, #ea580c 100%);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 14px rgba(194, 65, 12, 0.22);
+    transition: transform 0.2s ease;
+}
+
+.cat-icon-badge svg {
+    width: 26px;
+    height: 26px;
+}
+
+.category-card:hover .cat-icon-badge,
+.category-card.selected .cat-icon-badge {
+    transform: scale(1.06);
+}
+
 .category-card strong { font-size: 14px; }
 
 .category-card:hover,

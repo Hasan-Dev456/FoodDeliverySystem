@@ -14,8 +14,40 @@
     let selectedCategory = 'All';
     let searchQuery = '';
     let showAllDishes = false;
-    let cart = {}; // { [menu_item_id]: quantity }
+    let cart = {};
     let noticeTimer = null;
+
+    // Crisp white-stroke vector SVG icon set (24x24 viewBox, stroke="currentColor")
+    const SVG_ICONS = {
+        all: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+        burgers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16a1 1 0 0 0 0-2C19.2 5.7 15.9 4 12 4S4.8 5.7 4 9a1 1 0 0 0 0 2z"/><path d="M3 14c1.5 1.2 3 0 4.5 1.2S10.5 14 12 15.2 15 14 16.5 15.2 19.5 14 21 14"/><path d="M4 17.5h16v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1z"/></svg>`,
+        pizza: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L3 20l9-2 9 2L12 3z"/><path d="M5.6 15.2a11 11 0 0 1 12.8 0"/><circle cx="11" cy="11" r="1"/><circle cx="14" cy="14" r="1"/></svg>`,
+        pasta: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M7 12c0-2.5 2-4 5-4s5 1.5 5 4"/><path d="M9 5l1 3"/><path d="M14 4l-.5 4"/><path d="M8 20h8"/></svg>`,
+        kebab: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><rect x="8" y="6" width="8" height="3.5" rx="1.5"/><rect x="7" y="11" width="10" height="3.5" rx="1.5"/><rect x="8.5" y="16" width="7" height="3" rx="1.5"/></svg>`,
+        sushi: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="9" rx="7" ry="3.5"/><path d="M5 9v6c0 1.9 3.1 3.5 7 3.5s7-1.6 7-3.5V9"/><ellipse cx="12" cy="9" rx="2.5" ry="1.1"/></svg>`,
+        salads: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h16a8 8 0 0 1-16 0z"/><path d="M7 13c0-3 2.5-6 5-6s5 3 5 6"/><path d="M12 7V4"/><path d="M9 9L7 6"/><path d="M15 9l2-3"/></svg>`,
+        desserts: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h16l-1.5 6h-13L4 14z"/><path d="M5 14c0-2.5 2-4 4-4 .8-1.8 2.5-2.5 4-2.5 1.8 0 3.2 1 3.7 2.6 1.5.3 2.3 1.7 2.3 3.9"/><circle cx="12" cy="5" r="1.5"/></svg>`,
+        beverages: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1.5 12h-9L6 8z"/><path d="M5 8h14"/><path d="M12 8V4l3-1"/><path d="M8.5 13h7"/></svg>`,
+        dish: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><path d="M3 7v10M21 7v10"/></svg>`,
+        clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="meta-svg" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+        star: `<svg viewBox="0 0 24 24" fill="currentColor" class="meta-svg" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z"/></svg>`,
+        truck: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="meta-svg" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="17.5" cy="17.5" r="1.5"/></svg>`,
+        flame: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="meta-svg" aria-hidden="true"><path d="M12 3c2.5 3.2 5 5.6 5 9a5 5 0 1 1-10 0c0-2 .8-3.8 2-5.3.3 1.3 1.3 2.1 2.2 2.1-.3-2.1.2-4 .8-5.8z"/></svg>`,
+    };
+
+    function getCategorySVG(name) {
+        const n = (name || '').toLowerCase();
+        if (n === 'all') return SVG_ICONS.all;
+        if (n.includes('burger')) return SVG_ICONS.burgers;
+        if (n.includes('pizza')) return SVG_ICONS.pizza;
+        if (n.includes('pasta')) return SVG_ICONS.pasta;
+        if (n.includes('kebab') || n.includes('grill')) return SVG_ICONS.kebab;
+        if (n.includes('sushi') || n.includes('ramen')) return SVG_ICONS.sushi;
+        if (n.includes('salad') || n.includes('bowl')) return SVG_ICONS.salads;
+        if (n.includes('dessert') || n.includes('sweet') || n.includes('cake')) return SVG_ICONS.desserts;
+        if (n.includes('beverage') || n.includes('drink') || n.includes('coffee')) return SVG_ICONS.beverages;
+        return SVG_ICONS.dish;
+    }
 
     function getCsrfToken() {
         return document.querySelector('[name="csrfmiddlewaretoken"]')?.value || '';
@@ -45,13 +77,13 @@
         }, 2400);
     }
 
-    function photoMarkup(imageUrl, fallbackEmoji, altText) {
+    function photoMarkup(imageUrl, categoryName, altText) {
         const safeAlt = escapeHTML(altText);
-        const emoji = escapeHTML(fallbackEmoji || '🍽️');
+        const svg = `<div class="photo-fallback-svg">${getCategorySVG(categoryName)}</div>`;
         if (imageUrl && /^https?:\/\//i.test(imageUrl)) {
-            return `<div class="food-photo"><span aria-hidden="true">${emoji}</span><img src="${escapeHTML(imageUrl)}" alt="${safeAlt}" loading="lazy"></div>`;
+            return `<div class="food-photo">${svg}<img src="${escapeHTML(imageUrl)}" alt="${safeAlt}" loading="lazy"></div>`;
         }
-        return `<div class="food-photo"><span aria-hidden="true">${emoji}</span></div>`;
+        return `<div class="food-photo">${svg}</div>`;
     }
 
     document.addEventListener(
@@ -64,17 +96,6 @@
         true
     );
 
-    function cuisineEmoji(cuisine) {
-        const c = (cuisine || '').toLowerCase();
-        if (c.includes('ital')) return '🍕';
-        if (c.includes('turk')) return '🥙';
-        if (c.includes('health')) return '🥗';
-        if (c.includes('amer') || c.includes('burger')) return '🍔';
-        if (c.includes('japan')) return '🍣';
-        if (c.includes('dessert') || c.includes('cafe')) return '🍰';
-        return '🍽️';
-    }
-
     function loadSavedCart() {
         try {
             const raw = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
@@ -85,7 +106,6 @@
                     cart[item.id] = Math.min(qty, 99);
                 }
             }
-            // Enforce single-restaurant cart consistency
             const restIds = [...new Set(Object.keys(cart).map(id => getItem(id)?.restaurant_id).filter(Boolean))];
             if (restIds.length > 1) {
                 const keepRest = restIds[0];
@@ -116,14 +136,14 @@
         const allCount = catalog.summary.available_dish_count;
         const buttons = [
             `<button type="button" class="category-card ${selectedCategory === 'All' ? 'selected' : ''}" data-category="All">
-                <span>🍽️</span>
+                <span class="cat-icon-badge">${getCategorySVG('All')}</span>
                 <strong>All</strong>
                 <small class="catalog-muted">${allCount} items</small>
             </button>`,
             ...catalog.categories.map(
                 c => `
                 <button type="button" class="category-card ${selectedCategory === c.name ? 'selected' : ''}" data-category="${escapeHTML(c.name)}">
-                    <span>${escapeHTML(c.icon)}</span>
+                    <span class="cat-icon-badge">${getCategorySVG(c.name)}</span>
                     <strong>${escapeHTML(c.name)}</strong>
                     <small class="catalog-muted">${c.item_count} items</small>
                 </button>`
@@ -135,18 +155,18 @@
     function restaurantCardHTML(r) {
         return `
             <article class="catalog-card">
-                ${photoMarkup(r.image_url, cuisineEmoji(r.cuisine_type), r.name)}
+                ${photoMarkup(r.image_url, r.cuisine_type, r.name)}
                 <div class="catalog-info">
                     <span class="hero-label">${escapeHTML(r.cuisine_type)} CUISINE</span>
                     <h3>${escapeHTML(r.name)}</h3>
                     <p>${escapeHTML(r.description)}</p>
                     <div class="food-meta">
-                        <span>★ ${Number(r.rating).toFixed(2)} (${r.review_count})</span>
-                        <span>◷ ~${r.delivery_eta_mins} min</span>
-                        <span>🛵 ${money(r.delivery_fee)}</span>
+                        <span>${SVG_ICONS.star} ${Number(r.rating).toFixed(2)} (${r.review_count})</span>
+                        <span>${SVG_ICONS.clock} ${r.delivery_eta_mins} min</span>
+                        <span>${SVG_ICONS.truck} ${money(r.delivery_fee)}</span>
                         <span>${r.dish_count} dishes</span>
                     </div>
-                    <a class="catalog-button" href="#restaurant/${r.id}">Explore menu →</a>
+                    <a class="catalog-button" href="#restaurant/${r.id}">Explore menu &rarr;</a>
                 </div>
             </article>
         `;
@@ -161,17 +181,17 @@
               : '+ Add';
         return `
             <article class="catalog-card ${!m.is_available ? 'sold-out-card' : ''}">
-                ${photoMarkup(m.image_url, m.category_icon, m.title)}
+                ${photoMarkup(m.image_url, m.category, m.title)}
                 <div class="catalog-info">
                     <div class="dish-top-meta">
                         <a class="catalog-muted" href="#restaurant/${m.restaurant_id}">${escapeHTML(m.restaurant_name)}</a>
-                        <span class="cat-tag">${escapeHTML(m.category_icon)} ${escapeHTML(m.category)}</span>
+                        <span class="cat-tag">${escapeHTML(m.category)}</span>
                     </div>
                     <h3>${escapeHTML(m.title)}</h3>
                     <p>${escapeHTML(m.description)}</p>
                     <div class="food-meta">
-                        <span>🔥 ${m.calories} kcal</span>
-                        <span>⏱ ${m.prep_time_mins}m prep</span>
+                        <span>${SVG_ICONS.flame} ${m.calories} kcal</span>
+                        <span>${SVG_ICONS.clock} ${m.prep_time_mins}m prep</span>
                     </div>
                     <div class="price-row">
                         <strong>${money(m.price)}</strong>
@@ -253,22 +273,22 @@
             : '<p class="catalog-muted">No customer reviews yet for this restaurant.</p>';
 
         $('restaurant-view').innerHTML = `
-            <a class="outline-action" href="#home">← Back to all restaurants</a>
+            <a class="outline-action" href="#home">&larr; Back to all restaurants</a>
 
             <div class="menu-banner">
                 <div class="catalog-info">
                     <span class="hero-label">${escapeHTML(r.cuisine_type)} CUISINE</span>
                     <h1>${escapeHTML(r.name)}</h1>
                     <p>${escapeHTML(r.description)}</p>
-                    <p class="catalog-muted">📍 ${escapeHTML(r.address)} ${r.phone ? ' · 📞 ' + escapeHTML(r.phone) : ''}</p>
+                    <p class="catalog-muted">${escapeHTML(r.address)} ${r.phone ? ' · ' + escapeHTML(r.phone) : ''}</p>
                     <div class="food-meta">
-                        <span>★ ${Number(r.rating).toFixed(2)} rating</span>
-                        <span>◷ ~${r.delivery_eta_mins} min delivery</span>
-                        <span>🛵 ${money(r.delivery_fee)} delivery fee</span>
+                        <span>${SVG_ICONS.star} ${Number(r.rating).toFixed(2)} rating</span>
+                        <span>${SVG_ICONS.clock} ~${r.delivery_eta_mins} min delivery</span>
+                        <span>${SVG_ICONS.truck} ${money(r.delivery_fee)} delivery fee</span>
                         <span>Min order: ${money(r.min_order_amount)}</span>
                     </div>
                 </div>
-                ${photoMarkup(r.image_url, cuisineEmoji(r.cuisine_type), r.name)}
+                ${photoMarkup(r.image_url, r.cuisine_type, r.name)}
             </div>
 
             <div class="section-heading">
@@ -336,10 +356,10 @@
                 <div class="cart-row">
                     <div>
                         <strong>${escapeHTML(item.title)}</strong><br>
-                        <span class="catalog-muted">${money(item.price)} × ${qty} = ${money(item.price * qty)}</span>
+                        <span class="catalog-muted">${money(item.price)} &times; ${qty} = ${money(item.price * qty)}</span>
                     </div>
                     <div class="cart-controls">
-                        <button type="button" data-minus="${item.id}" aria-label="Decrease ${escapeHTML(item.title)}">−</button>
+                        <button type="button" data-minus="${item.id}" aria-label="Decrease ${escapeHTML(item.title)}">&minus;</button>
                         <span>${qty}</span>
                         <button type="button" data-add="${item.id}" aria-label="Increase ${escapeHTML(item.title)}">+</button>
                     </div>
@@ -492,7 +512,7 @@
             errEl.hidden = false;
         } finally {
             btn.disabled = false;
-            btn.textContent = 'Place Order Now →';
+            btn.textContent = 'Place Order Now ->';
         }
     }
 
