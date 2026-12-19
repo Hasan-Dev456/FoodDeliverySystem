@@ -20,22 +20,32 @@ DEBUG = os.getenv('DEBUG', 'True').strip().lower() in ('1', 'true', 'yes', 'on')
 
 raw_hosts = os.getenv(
     'ALLOWED_HOSTS',
-    '127.0.0.1,localhost,testserver,anormalserver.tail47d926.ts.net,.onrender.com,.railway.app',
+    '127.0.0.1,localhost,testserver,anormalserver.tail47d926.ts.net,.onrender.com,.railway.app,fooddeliverysystem-227c.onrender.com',
 )
+render_host = os.getenv('RENDER_EXTERNAL_HOSTNAME', '').strip()
 ALLOWED_HOSTS = list(
     dict.fromkeys(
-        [h.strip() for h in raw_hosts.split(',') if h.strip()] + ['127.0.0.1', 'localhost', 'testserver']
+        [h.strip() for h in raw_hosts.split(',') if h.strip()]
+        + ([render_host] if render_host else [])
+        + ['127.0.0.1', 'localhost', 'testserver']
     )
 )
 
-CSRF_TRUSTED_ORIGINS = [
-    origin.strip()
-    for origin in os.getenv(
-        'CSRF_TRUSTED_ORIGINS',
-        'http://127.0.0.1:8000,http://localhost:8000,https://*.onrender.com,https://*.railway.app,https://anormalserver.tail47d926.ts.net',
-    ).split(',')
-    if origin.strip()
-]
+CSRF_TRUSTED_ORIGINS = list(
+    dict.fromkeys(
+        [
+            origin.strip()
+            for origin in os.getenv(
+                'CSRF_TRUSTED_ORIGINS',
+                'http://127.0.0.1:8000,http://localhost:8000,https://*.onrender.com,https://fooddeliverysystem-227c.onrender.com,https://*.railway.app,https://anormalserver.tail47d926.ts.net',
+            ).split(',')
+            if origin.strip()
+        ]
+        + ([f'https://{render_host}'] if render_host else [])
+    )
+)
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
