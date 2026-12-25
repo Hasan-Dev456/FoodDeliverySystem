@@ -6,8 +6,8 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv()
 
-SECRET_KEY = os.environ['SECRET_KEY']
-DEBUG = True
+SECRET_KEY = "campusbites-cmpe344-dev-secret-key-2026-change-in-prod"
+DEBUG = False
 
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'fooddeliverysystem-227c.onrender.com']
 CSRF_TRUSTED_ORIGINS = [
@@ -56,7 +56,7 @@ TEMPLATES = [
     },
 ]
 
-_db = urlparse(os.environ['DATABASE_URL'])
+_db = urlparse("postgresql://postgres.wnofvbwkervtlchquroy:dbms_p_002026@aws-0-ap-southeast-2.pooler.supabase.com:5432/postgres?sslmode=require")
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
